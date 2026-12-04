@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "devboard-tasks": {
+      "type": "stdio",
+      "command": "/path/to/devboard/mcp_server/.venv/bin/python",
+      "args": [
+        "-m",
+        "devboard_tasks"
+      ],
+      "env": {
+        "DEVBOARD_TASKS_DB": "/path/to/devboard/data/tasks.db",
+        "PYTHONPATH": "/path/to/devboard/mcp_server"
+      }
+    }
+  }
+}

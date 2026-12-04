@@ -1,0 +1,1929 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title data-i18n="page.title">devboard · малая команда</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/css/tour.css">
+<link rel="stylesheet" href="/static/css/chat.css?v=7">
+</head>
+<body>
+
+<!-- ===================== App layout (2 column: sidebar + main) ===================== -->
+<div class="app app--no-right">
+
+  <!-- ===== Sidebar (left) ===== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <strong data-i18n="nav.brand">Devboard</strong>
+    </div>
+
+    <nav class="nav">
+      <!-- «Главная» (Owner Dashboard) скрыта до завершения её доработки.
+           Маршрут /home работает по прямой ссылке. -->
+
+      <button class="nav-item" data-view="chat" title="Chat">
+        <span class="ico">💬</span>
+        <span class="lbl" data-i18n="nav.chat">Чат</span>
+      </button>
+      <button class="nav-item active" data-view="board">
+        <span class="ico">🗂</span>
+        <span class="lbl" data-i18n="nav.board">Доска</span>
+        <span class="badge" id="nav-board-count">0</span>
+      </button>
+      <button class="nav-item" data-view="inbox">
+        <span class="ico">📥</span>
+        <span class="lbl" data-i18n="nav.inbox">Inbox</span>
+        <span class="badge" id="nav-inbox-count">0</span>
+      </button>
+      <button class="nav-item" data-view="stats">
+        <span class="ico">📊</span>
+        <span class="lbl" data-i18n="nav.stats">Статистика</span>
+      </button>
+      <button class="nav-item" data-view="roles" aria-label="Manage roles" title="Manage roles" data-i18n-attr="title:nav.roles_title,aria-label:nav.roles_title">
+        <span class="ico">🎭</span>
+        <span class="lbl" data-i18n="nav.roles">Роли</span>
+        <span class="badge" id="nav-roles-count">0</span>
+      </button>
+      <button class="nav-item" data-view="learn"
+              aria-label="Learn — Tutorial" title="Learn — Tutorial"
+              data-i18n-attr="title:nav.learn_title,aria-label:nav.learn_title">
+        <span class="ico">🎓</span>
+        <span class="lbl" data-i18n="nav.learn">Обучение</span>
+      </button>
+      <button class="nav-item" data-view="archive">
+        <span class="ico">📦</span>
+        <span class="lbl" data-i18n="nav.archive">Архив</span>
+        <span class="badge" id="nav-archive-count">0</span>
+      </button>
+      <button class="nav-item" data-view="settings">
+        <span class="ico">⚙</span>
+        <span class="lbl" data-i18n="nav.settings">Настройки</span>
+      </button>
+    </nav>
+
+    <!-- ===== Departments (S9.1) ===== -->
+    <div class="departments-list" id="departments-list" role="region"
+         aria-labelledby="departments-list-title">
+      <div class="departments-list-header">
+        <span id="departments-list-title" class="muted"
+              data-i18n="sidebar.departments">Отделы</span>
+      </div>
+      <div class="departments-items" id="departments-items">
+        <!-- dept-item buttons рендерятся из JS (loadDepartments) -->
+      </div>
+      <button type="button" class="dept-add" id="btn-add-department"
+              data-i18n="sidebar.add_department.label"
+              data-i18n-attr="title:sidebar.add_department.title,aria-label:sidebar.add_department.title"
+              title="Добавить отдел"
+              aria-label="Добавить отдел">+ Department</button>
+    </div>
+
+    <!-- (плашки router/silence/usage в footer — там эмодзи через .ico, см. ниже) -->
+
+    <div class="sidebar-footer">
+      <div id="silence-badge" class="silence-badge" hidden
+           data-i18n-attr="title:team.silence.title"><span class="ico">⚠</span> <span data-i18n="team.silence.label">команда молчит</span></div>
+      <div id="router-badge" class="router-badge"
+           data-i18n-attr="title:team.router.title">
+        <span class="ico">🤖</span> <span id="router-summary">…</span>
+      </div>
+      <div id="usage-badge" class="usage-badge"
+           data-i18n-attr="title:usage.badge.title">
+        <span class="ico">🔢</span> <span id="usage-summary" data-i18n="usage.badge.empty">— сессий</span>
+      </div>
+      <!-- Список агентов текущего отдела — рендерится из JS (renderSidebarAgents) -->
+      <div id="sidebar-agents" class="team-roles" role="list"
+           aria-label="Команда" data-i18n-attr="aria-label:sidebar.team">
+        <!-- заполняется loadSidebarAgents() -->
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== Main (center) ===== -->
+  <main class="main">
+
+    <!-- Top bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="btn-new-task" class="primary" data-i18n="topbar.new_task">+ Новая задача</button>
+        <button id="btn-topbar-demo"
+                class="btn btn-demo"
+                data-i18n="demo.btn_load"
+                title="Load example data?"
+                data-i18n-attr="title:demo.confirm_title,aria-label:demo.btn_load"
+                aria-label="Load demo">Загрузить демо</button>
+        <button id="btn-topbar-demo-clear"
+                class="btn btn-demo-clear"
+                data-i18n="demo.btn_clear"
+                title="Clear demo"
+                data-i18n-attr="title:demo.btn_clear,aria-label:demo.btn_clear"
+                aria-label="Clear demo"
+                hidden>Очистить демо</button>
+        <input id="search" type="text" placeholder="Search by title…"
+               data-i18n-attr="placeholder:topbar.search_placeholder">
+      </div>
+      <div class="topbar-right">
+        <div class="locale-switcher" role="group" aria-label="Language" data-i18n-attr="aria-label:topbar.locale_aria">
+          <button type="button" data-locale="ru" aria-pressed="false" title="Russian" data-i18n-attr="title:topbar.locale.ru_title">🇷🇺 RU</button>
+          <button type="button" data-locale="en" aria-pressed="false" title="English" data-i18n-attr="title:topbar.locale.en_title">🇬🇧 EN</button>
+        </div>
+        <div class="theme-toggle" role="group" aria-label="Theme"
+             data-i18n-attr="aria-label:topbar.theme_aria">
+          <button data-theme-set="light" title="Light theme"
+                  data-i18n-attr="title:topbar.theme_light">☀</button>
+          <button data-theme-set="dark" title="Dark theme"
+                  data-i18n-attr="title:topbar.theme_dark">🌙</button>
+        </div>
+        <span id="team-status" class="status stopped" data-i18n="team.status.stopped">⏸ Стоит</span>
+        <label class="auto-toggle"
+               data-i18n-attr="title:topbar.auto_title"
+               title="Auto mode: the team-lead starts the next session on their own when there's work">
+          <input type="checkbox" id="auto-mode-toggle">
+          <span data-i18n="topbar.auto_label">🤖 Авто</span>
+        </label>
+        <!-- F1 (1.6): split-button «Запустить команду» + dropdown выбора роли -->
+        <div class="start-btn-group" id="start-btn-group">
+          <button id="btn-start" class="start-btn-main" data-i18n="topbar.btn_start">▶ Запустить команду</button>
+          <button id="btn-start-dropdown" class="start-btn-chevron"
+                  aria-haspopup="true" aria-expanded="false"
+                  aria-label="Выбрать роль для запуска"
+                  data-i18n-attr="aria-label:topbar.btn_start_role_aria"
+                  title="Выбрать роль">▼</button>
+          <div id="start-role-popup" class="start-role-popup" hidden role="menu" aria-label="Выбрать роль">
+            <!-- заполняется из JS (renderStartRolePopup) -->
+          </div>
+        </div>
+        <span id="team-started-as" class="team-started-as" hidden></span>
+        <button id="btn-stop" hidden data-i18n="topbar.btn_stop">⏹ Остановить</button>
+      </div>
+    </header>
+
+    <!-- View: Inbox -->
+    <section class="view view-inbox" data-view="inbox" hidden>
+      <div class="view-header">
+        <h1 data-i18n="inbox.title">Тебе на стол</h1>
+        <span class="muted" id="inbox-total-hint" data-i18n="inbox.total.zero">0 задач требуют тебя</span>
+      </div>
+      <div class="inbox-groups">
+        <div class="inbox-group" data-group="reports">
+          <h4><span class="ico">📄</span> <span data-i18n="inbox.group.reports">Отчёты по проектам</span> <span class="g-count" data-gcount="reports">0</span></h4>
+          <div class="inbox-list" data-list="reports"></div>
+        </div>
+        <div class="inbox-group" data-group="approvals">
+          <h4><span class="ico">⚠</span> <span data-i18n="inbox.group.approvals">Нужно одобрение</span> <span class="g-count" data-gcount="approvals">0</span></h4>
+          <div class="inbox-list" data-list="approvals"></div>
+        </div>
+        <div class="inbox-group" data-group="reviews">
+          <h4><span class="ico">📋</span> <span data-i18n="inbox.group.reviews">Принять работу</span> <span class="g-count" data-gcount="reviews">0</span></h4>
+          <div class="inbox-list" data-list="reviews"></div>
+        </div>
+        <div class="inbox-group" data-group="questions">
+          <h4><span class="ico">💬</span> <span data-i18n="inbox.group.questions">Вопросы команды</span> <span class="g-count" data-gcount="questions">0</span></h4>
+          <div class="inbox-list" data-list="questions"></div>
+        </div>
+      </div>
+
+      <!-- ===== S11.2: Inter-department sections (ADR-005) ===== -->
+      <!-- Lead-видимая секция: входящие запросы от других отделов в очередь текущего отдела -->
+      <section class="inbox-section" data-section="inter-dept" hidden
+               aria-labelledby="inter-dept-heading">
+        <h3 id="inter-dept-heading" class="inbox-section-title">
+          <span class="ico">🔀</span>
+          <span data-i18n="inbox.inter_dept.title">Запросы от других отделов</span>
+          <span class="g-count" id="inter-dept-count">0</span>
+        </h3>
+        <p class="inbox-section-hint" data-i18n="inbox.inter_dept.hint">
+          Другие отделы создали задачи для твоего. Возьми в очередь или предложи изменения.
+        </p>
+        <div class="inbox-list" id="inter-dept-list"></div>
+      </section>
+
+      <!-- Owner-видимая секция: эскалации (needs_approval) cross-task'ов -->
+      <section class="inbox-section" data-section="dept-requests" hidden
+               aria-labelledby="dept-requests-heading">
+        <h3 id="dept-requests-heading" class="inbox-section-title">
+          <span class="ico">📨</span>
+          <span data-i18n="inbox.dept_requests.title">Запросы между отделами</span>
+          <span class="g-count" id="dept-requests-count">0</span>
+        </h3>
+        <p class="inbox-section-hint" data-i18n="inbox.dept_requests.hint">
+          P1/P2 inter-department задачи ждут твоего одобрения.
+        </p>
+        <div class="inbox-list" id="dept-requests-list"></div>
+      </section>
+    </section>
+
+    <!-- View: Board (kanban) -->
+    <section class="view view-board" data-view="board">
+      <div class="view-header">
+        <h1 data-i18n="kanban.title">Доска</h1>
+        <label class="muted toggle">
+          <input type="checkbox" id="board-show-empty" checked> <span data-i18n="kanban.show_empty">показывать пустые колонки</span>
+        </label>
+      </div>
+      <div class="board">
+        <section class="column" data-status="todo">
+          <h2 data-i18n-attr="title:kanban.column.todo_title"
+              title="Tasks not picked up yet"><span data-i18n="kanban.column.todo">К работе</span> <span class="count" data-count="todo">0</span></h2>
+          <div class="cards" data-cards="todo"></div>
+          <div class="kanban-empty" data-empty="todo" hidden>
+            <svg class="kanban-empty-illu" viewBox="0 0 80 80" width="80" height="80" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="20" y="14" width="40" height="52" rx="4"/>
+              <path d="M28 28h24M28 38h24M28 48h16"/>
+              <circle cx="58" cy="58" r="9" fill="var(--surface)"/>
+              <path d="M58 54v8M54 58h8"/>
+            </svg>
+            <div class="kanban-empty-text" data-i18n="kanban.empty.todo">Пока нет задач — создай первую</div>
+            <button type="button" class="primary kanban-empty-cta" data-empty-action="create-task" data-i18n="kanban.empty.cta.create_task">+ Создать задачу</button>
+          </div>
+        </section>
+        <section class="column" data-status="wip">
+          <h2 data-i18n-attr="title:kanban.column.wip_title"
+              title="What the team is working on now"><span data-i18n="kanban.column.wip">В работе</span> <span class="count" data-count="wip">0</span></h2>
+          <div class="cards" data-cards="wip"></div>
+          <div class="kanban-empty" data-empty="wip" hidden>
+            <svg class="kanban-empty-illu" viewBox="0 0 80 80" width="80" height="80" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="40" cy="22" r="8"/>
+              <path d="M28 66v-6a12 12 0 0 1 24 0v6"/>
+              <path d="M54 40l8 4-3 8"/>
+              <path d="M26 40l-8 4 3 8"/>
+            </svg>
+            <div class="kanban-empty-text" data-i18n="kanban.empty.wip">Никто пока не работает — назначь задачу</div>
+          </div>
+        </section>
+        <section class="column warn" data-status="needs_approval">
+          <h2 data-i18n-attr="title:kanban.column.needs_approval_title"
+              title="Waiting for your approval"><span class="ico">⚠</span> <span data-i18n="kanban.column.needs_approval">Нужно одобрение</span> <span class="count" data-count="needs_approval">0</span></h2>
+          <div class="cards" data-cards="needs_approval"></div>
+        </section>
+        <section class="column" data-status="review">
+          <h2 data-i18n-attr="title:kanban.column.review_title"
+              title="Team finished, waiting for your sign-off"><span data-i18n="kanban.column.review">На приёмке</span> <span class="count" data-count="review">0</span></h2>
+          <div class="cards" data-cards="review"></div>
+          <div class="kanban-empty" data-empty="review" hidden>
+            <svg class="kanban-empty-illu" viewBox="0 0 80 80" width="80" height="80" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="34" cy="34" r="18"/>
+              <circle cx="34" cy="34" r="7"/>
+              <path d="M47 47l14 14"/>
+            </svg>
+            <div class="kanban-empty-text" data-i18n="kanban.empty.review">Приёмка пуста — работа сделана</div>
+          </div>
+        </section>
+        <section class="column" data-status="done">
+          <h2 data-i18n-attr="title:kanban.column.done_title"
+              title="Closed tasks (older than 7 days go to Archive)"><span data-i18n="kanban.column.done">Готово</span> <span class="count" data-count="done">0</span></h2>
+          <div class="cards" data-cards="done"></div>
+          <div class="kanban-empty" data-empty="done" hidden>
+            <svg class="kanban-empty-illu" viewBox="0 0 80 80" width="80" height="80" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="40" cy="40" r="26"/>
+              <path d="M28 41l9 9 16-19"/>
+            </svg>
+            <div class="kanban-empty-text" data-i18n="kanban.empty.done">Пока ничего не закрыто — двигаемся дальше</div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- View: Learn (S14.1) -->
+    <section class="view view-learn" data-view="learn" hidden
+             aria-labelledby="learn-view-title">
+      <div class="learn-layout">
+        <!-- TOC (left column) -->
+        <aside class="learn-toc" role="navigation" aria-label="Tutorial navigation">
+          <div class="learn-toc-title" id="learn-view-title" aria-hidden="true">
+            <span class="ico" aria-hidden="true">🎓</span>
+            <span data-i18n="nav.learn">Обучение</span>
+          </div>
+          <nav>
+            <button class="learn-toc-btn active" data-learn-page="intro"
+                    title="Введение"
+                    data-i18n-attr="title:learn.toc.intro"
+                    data-i18n="learn.toc.intro">Введение</button>
+            <button class="learn-toc-btn" data-learn-page="tasks"
+                    title="Как формулировать задачи"
+                    data-i18n-attr="title:learn.toc.tasks"
+                    data-i18n="learn.toc.tasks">Как формулировать задачи</button>
+            <button class="learn-toc-btn" data-learn-page="departments"
+                    title="Как создавать отделы"
+                    data-i18n-attr="title:learn.toc.departments"
+                    data-i18n="learn.toc.departments">Как создавать отделы</button>
+            <button class="learn-toc-btn" data-learn-page="hr"
+                    title="Работа с HR-ролью"
+                    data-i18n-attr="title:learn.toc.hr"
+                    data-i18n="learn.toc.hr">Работа с HR-ролью</button>
+            <button class="learn-toc-btn" data-learn-page="shortcuts"
+                    title="Горячие клавиши"
+                    data-i18n-attr="title:learn.toc.shortcuts"
+                    data-i18n="learn.toc.shortcuts">Горячие клавиши</button>
+          </nav>
+        </aside>
+        <!-- Content (right column) -->
+        <article class="learn-content" id="learn-content" aria-live="polite" tabindex="-1">
+          <!-- Page content is rendered here by JS (loadLearn / setLearnPage) -->
+        </article>
+      </div>
+    </section>
+
+    <!-- View: Archive -->
+    <section class="view view-archive" data-view="archive" hidden>
+      <div class="view-header">
+        <h1 data-i18n="archive.title">Архив</h1>
+        <span class="muted" data-i18n="archive.hint">Закрытые задачи старше 7 дней</span>
+      </div>
+      <div id="archive-body" class="archive-body"></div>
+    </section>
+
+    <!-- View: Statistics -->
+    <div class="view" data-view="stats" hidden>
+      <!-- Секция 1: переключатель диапазона -->
+      <div class="stats-range-tabs">
+        <button class="stats-tab active" data-range="today" data-i18n="stats.range.today">Сегодня</button>
+        <button class="stats-tab" data-range="24h" data-i18n="stats.range.24h">24ч</button>
+        <button class="stats-tab" data-range="week" data-i18n="stats.range.week">Неделя</button>
+        <button class="stats-tab" data-range="all" data-i18n="stats.range.all">Всё</button>
+      </div>
+      <!-- Секция 1: Жизненные счётчики (lifetime, S5.2) — не зависят от range -->
+      <div class="stats-section" id="statsLifetime"></div>
+      <!-- Секция 2: KPI карточки -->
+      <div class="stats-kpi-grid" id="statsKpiGrid"></div>
+      <!-- Секция 3: Расход по моделям -->
+      <div class="stats-section" id="statsModels"></div>
+      <!-- Секция 4: По ролям -->
+      <div class="stats-section" id="statsRoles"></div>
+      <!-- Секция 5: Heatmap 24h -->
+      <div class="stats-section" id="statsHeatmap"></div>
+      <!-- Секция 6: Top достижения -->
+      <div class="stats-section" id="statsTop"></div>
+    </div>
+
+    <!-- View: Settings -->
+    <section class="view view-settings" data-view="settings" hidden>
+      <div class="view-header">
+        <h1 data-i18n="settings.title">Настройки</h1>
+      </div>
+      <div class="settings-page">
+
+        <!-- Section 0: Company Context (F2 ADR-009 Phase 1.7) -->
+        <div class="settings-section">
+          <div class="settings-section-header">
+            <span class="settings-section-icon">🏢</span>
+            <h2 class="settings-section-title" data-i18n="settings.company.title">Контекст компании</h2>
+          </div>
+          <div class="settings-section-body">
+            <div class="settings-row">
+              <div class="settings-row-label">
+                <span data-i18n="settings.company.label">Описание компании для агентов</span>
+                <span class="settings-row-hint" data-i18n="settings.company.hint">Название, ниша, brand voice — подгружается в каждую роль</span>
+              </div>
+              <div class="settings-row-control">
+                <button type="button" id="btn-settings-company-context" class="secondary"
+                        data-i18n="settings.company.edit">Изменить контекст</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 1: Language -->
+        <div class="settings-section">
+          <div class="settings-section-header">
+            <span class="settings-section-icon">🌐</span>
+            <h2 class="settings-section-title" data-i18n="settings.lang.title">Язык</h2>
+          </div>
+          <div class="settings-section-body">
+            <div class="settings-row">
+              <div class="settings-row-label">
+                <span data-i18n="settings.lang.ui_label">Язык интерфейса</span>
+                <span class="settings-row-hint" data-i18n="settings.lang.ui_hint">Меняет все подписи в дашборде</span>
+              </div>
+              <div class="settings-row-control">
+                <select id="settings-ui-locale" class="settings-select" aria-label="Interface language">
+                  <option value="ru">🇷🇺 Русский</option>
+                  <option value="en">🇬🇧 English</option>
+                </select>
+              </div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-label">
+                <span data-i18n="settings.lang.output_label">Язык вывода команды</span>
+                <span class="settings-row-hint" data-i18n="settings.lang.output_hint">На каком языке команда пишет результаты</span>
+              </div>
+              <div class="settings-row-control">
+                <select id="settings-output-locale" class="settings-select" aria-label="Team output language">
+                  <option value="ru">🇷🇺 Русский</option>
+                  <option value="en">🇬🇧 English</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Theme -->
+        <div class="settings-section">
+          <div class="settings-section-header">
+            <span class="settings-section-icon">🎨</span>
+            <h2 class="settings-section-title" data-i18n="settings.theme.title">Тема</h2>
+          </div>
+          <div class="settings-section-body">
+            <div class="settings-row">
+              <div class="settings-row-label">
+                <span data-i18n="settings.theme.label">Цветовая схема</span>
+                <span class="settings-row-hint" data-i18n="settings.theme.hint">Синхронизировано с переключателем в шапке</span>
+              </div>
+              <div class="settings-row-control">
+                <div class="settings-theme-radio" role="radiogroup" aria-label="Theme">
+                  <label class="settings-radio-label">
+                    <input type="radio" name="settings-theme" value="light" id="settings-theme-light">
+                    <span data-i18n="settings.theme.light">☀ Светлая</span>
+                  </label>
+                  <label class="settings-radio-label">
+                    <input type="radio" name="settings-theme" value="dark" id="settings-theme-dark">
+                    <span data-i18n="settings.theme.dark">🌙 Тёмная</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Notifications -->
+        <div class="settings-section">
+          <div class="settings-section-header">
+            <span class="settings-section-icon">🔔</span>
+            <h2 class="settings-section-title" data-i18n="settings.notifications.title">Уведомления</h2>
+          </div>
+          <div class="settings-section-body">
+            <!-- Toggle: Browser notifications ON/OFF -->
+            <div class="settings-row">
+              <div class="settings-row-label">
+                <span data-i18n="settings.notifications.enabled_label">Браузер-уведомления</span>
+                <span class="settings-row-hint" data-i18n="settings.notifications.enabled_hint">Уведомления приходят только когда вкладка не активна</span>
+              </div>
+              <div class="settings-row-control">
+                <label class="settings-toggle" data-i18n-attr="title:settings.notifications.enabled_label">
+                  <input type="checkbox" id="settings-notif-toggle" checked>
+                  <span class="settings-toggle-track"></span>
+                </label>
+              </div>
+            </div>
+            <!-- Radio: Level -->
+            <div class="settings-row" id="settings-notif-level-row">
+              <div class="settings-row-label">
+                <span data-i18n="settings.notifications.level_label">Уровень</span>
+              </div>
+              <div class="settings-row-control">
+                <div class="settings-notif-levels" role="radiogroup"
+                     aria-label="Notification level"
+                     data-i18n-attr="aria-label:settings.notifications.level_label">
+                  <label class="settings-radio-label">
+                    <input type="radio" name="settings-notif-level" value="critical" id="settings-notif-critical">
+                    <span data-i18n="settings.notifications.level.critical">Критические</span>
+                  </label>
+                  <label class="settings-radio-label">
+                    <input type="radio" name="settings-notif-level" value="important" id="settings-notif-important" checked>
+                    <span data-i18n="settings.notifications.level.important">Важные и критические</span>
+                  </label>
+                  <label class="settings-radio-label">
+                    <input type="radio" name="settings-notif-level" value="all" id="settings-notif-all">
+                    <span data-i18n="settings.notifications.level.all">Все</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+            <!-- Permission button (shown only when permission=default) -->
+            <div class="settings-row" id="settings-notif-permission-row">
+              <div class="settings-row-label">
+                <span data-i18n="settings.notifications.permission_label">Разрешение браузера</span>
+              </div>
+              <div class="settings-row-control">
+                <button id="btn-notif-request-permission" class="settings-btn" data-i18n="settings.notifications.permission_btn">
+                  Запросить разрешение
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 4: Team -->
+        <div class="settings-section">
+          <div class="settings-section-header">
+            <span class="settings-section-icon">🤖</span>
+            <h2 class="settings-section-title" data-i18n="settings.team.title">Команда</h2>
+          </div>
+          <div class="settings-section-body">
+            <div class="settings-row">
+              <div class="settings-row-label">
+                <span data-i18n="settings.team.auto_label">Авто-режим</span>
+                <span class="settings-row-hint" data-i18n="settings.team.auto_hint">Тимлид сам запускает сессии при наличии задач</span>
+              </div>
+              <div class="settings-row-control">
+                <label class="settings-toggle" title="Auto mode" data-i18n-attr="title:settings.team.auto_label">
+                  <input type="checkbox" id="settings-auto-mode">
+                  <span class="settings-toggle-track"></span>
+                </label>
+              </div>
+            </div>
+            <div class="settings-row settings-row-readonly">
+              <div class="settings-row-label">
+                <span data-i18n="settings.team.router_label">Роутер моделей</span>
+              </div>
+              <div class="settings-row-control">
+                <span id="settings-router-value" class="settings-readonly-value">…</span>
+              </div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-label">
+                <span data-i18n="settings.team.model_override_label">Принудительная модель</span>
+                <span class="settings-row-hint" data-i18n="settings.team.model_override_hint">Переопределяет роутер для следующего запуска</span>
+              </div>
+              <div class="settings-row-control">
+                <select id="settings-model-override" class="settings-select" aria-label="Model override">
+                  <option value="auto" data-i18n="settings.team.model_auto">Авто (роутер)</option>
+                  <option value="haiku">haiku</option>
+                  <option value="sonnet">sonnet</option>
+                  <option value="opus">opus</option>
+                </select>
+              </div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-label">
+                <span data-i18n="settings.expertise.label">Уровень технической экспертизы</span>
+              </div>
+              <div class="settings-row-control">
+                <div class="toggle-group" id="expertise-toggle-group">
+                  <button class="toggle-btn" data-expertise="tech" data-i18n="settings.expertise.tech">Разработчик</button>
+                  <button class="toggle-btn active" data-expertise="non-tech" data-i18n="settings.expertise.nontech">Не разработчик</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 5: Backups -->
+        <div class="settings-section">
+          <div class="settings-section-header">
+            <span class="settings-section-icon">💾</span>
+            <h2 class="settings-section-title" data-i18n="settings.backups.title">Бекапы</h2>
+          </div>
+          <div class="settings-section-body">
+            <div class="settings-row settings-row-readonly">
+              <div class="settings-row-label">
+                <span data-i18n="settings.backups.path_label">Папка</span>
+              </div>
+              <div class="settings-row-control">
+                <code id="settings-backups-path" class="settings-mono">data/backups/</code>
+              </div>
+            </div>
+            <div class="settings-row settings-row-readonly">
+              <div class="settings-row-label">
+                <span data-i18n="settings.backups.last_label">Последний бекап</span>
+              </div>
+              <div class="settings-row-control">
+                <span id="settings-last-backup" class="settings-readonly-value" data-i18n="settings.backups.none">нет данных</span>
+              </div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-label">
+                <span data-i18n="settings.backups.open_label">Открыть папку</span>
+              </div>
+              <div class="settings-row-control">
+                <button id="btn-open-backups" class="settings-btn" data-i18n="settings.backups.open_btn">Открыть папку</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 6: Tutorial -->
+        <div class="settings-section">
+          <div class="settings-section-header">
+            <span class="settings-section-icon">🎓</span>
+            <h2 class="settings-section-title" data-i18n="nav.learn">Обучение</h2>
+          </div>
+          <div class="settings-section-body">
+            <div class="settings-row">
+              <div class="settings-row-label">
+                <span data-i18n="settings.replay_tutorial.label">Обучение</span>
+                <span class="settings-row-hint" data-i18n="settings.replay_tutorial.hint">Открыть раздел Tutorial с нуля</span>
+              </div>
+              <div class="settings-row-control">
+                <button id="btn-open-tutorial" class="settings-btn"
+                        data-i18n="settings.replay_tutorial.btn">Открыть обучение</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 7: Danger Zone -->
+        <div class="settings-section settings-section-danger">
+          <div class="settings-section-header">
+            <span class="settings-section-icon">⚠</span>
+            <h2 class="settings-section-title" data-i18n="settings.danger.title">Опасная зона</h2>
+          </div>
+          <div class="settings-section-body">
+            <div class="settings-row">
+              <div class="settings-row-label">
+                <span data-i18n="settings.danger.reset_tour_label">Сбросить онбординг-тур</span>
+                <span class="settings-row-hint" data-i18n="settings.danger.reset_tour_hint">Тур покажется снова при следующем открытии</span>
+              </div>
+              <div class="settings-row-control">
+                <button id="btn-reset-tour" class="settings-btn settings-btn-danger" data-i18n="settings.danger.reset_tour_btn">Сбросить тур</button>
+              </div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-label">
+                <span data-i18n="settings.danger.reset_wizard_label">Перезапустить онбординг</span>
+                <span class="settings-row-hint" data-i18n="settings.danger.reset_wizard_hint">Визард настройки покажется снова при следующем открытии</span>
+              </div>
+              <div class="settings-row-control">
+                <button id="btn-reset-wizard" class="settings-btn settings-btn-danger" data-i18n="settings.danger.reset_wizard_btn">Перезапустить онбординг</button>
+              </div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-label">
+                <span data-i18n="settings.danger.clear_storage_label">Очистить локальное состояние</span>
+                <span class="settings-row-hint" data-i18n="settings.danger.clear_storage_hint">Удалить все настройки UI из localStorage</span>
+              </div>
+              <div class="settings-row-control">
+                <button id="btn-clear-storage" class="settings-btn settings-btn-danger" data-i18n="settings.danger.clear_storage_btn">Очистить</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /.settings-page -->
+    </section>
+
+    <!-- View: Chat (трёхколонная вкладка чата, ADR-011) -->
+    <section class="view view-chat" data-view="chat" hidden>
+
+      <!-- LEFT: список тредов -->
+      <div class="chat-threads">
+        <div class="chat-threads-header" data-i18n="chat.threads.title">💬 Threads</div>
+
+        <input type="text"
+               id="threads-search"
+               class="chat-threads-search"
+               placeholder="Search…"
+               data-i18n-attr="placeholder:chat.threads.search_placeholder">
+
+        <div class="chat-threads-list" id="threads-active-list">
+          <div class="loading" data-i18n="common.loading">Загрузка…</div>
+        </div>
+
+        <div class="thread-archive-section">
+          <div id="archive-toggle" class="thread-archive-toggle">
+            <span id="archive-icon" class="thread-archive-icon">▶</span>
+            <span data-i18n="chat.archive.title">📁 Archive</span>
+            <span id="archive-count" class="thread-archive-count">(0)</span>
+          </div>
+          <div id="threads-archive-list" class="thread-archive-list" style="display:none"></div>
+        </div>
+      </div>
+
+      <!-- CENTER: активный thread -->
+      <div class="chat-center">
+        <div class="chat-header">
+          <h2 data-i18n="chat.conversation.title">Conversation</h2>
+        </div>
+        <!-- Planning banner — показывается JS-ом если у треда есть активная/недавняя планёрка. -->
+        <div id="planning-banner" class="planning-banner" hidden></div>
+        <div class="chat-messages" id="chat-messages">
+          <div class="message-placeholder" data-i18n="chat.messages.empty">Выберите тред слева</div>
+        </div>
+        <div class="chat-input-area">
+          <textarea id="message-input"
+                    class="chat-message-input"
+                    placeholder="Type message… (Cmd/Ctrl+Enter to send)"
+                    data-i18n-attr="placeholder:chat.input_placeholder"></textarea>
+          <button id="btn-send-message" class="primary"
+                  data-i18n="chat.send_button"
+                  title="Send message (Cmd/Ctrl+Enter)">Send</button>
+          <button id="btn-start-session" class="secondary"
+                  data-i18n="chat.start_session_button"
+                  title="Start team session with this thread context">🚀 Start Session</button>
+        </div>
+      </div>
+
+      <!-- RIGHT: планёрка + задачи Управляющего -->
+      <div class="chat-right">
+
+        <div class="chat-right-block">
+          <div class="chat-right-block-header">
+            📋 <span data-i18n="planning.create.title">Собрать планёрку</span>
+          </div>
+          <div class="chat-right-block-content">
+            <form id="form-planning-create" class="planning-create-form">
+              <div class="form-group">
+                <label class="form-label" for="planning-project-chat"
+                       data-i18n="planning.create.project_label">Проект</label>
+                <select id="planning-project-chat" name="project_id" class="form-control">
+                  <option value="" data-i18n="planning.project_loading">Загрузка…</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" data-i18n="planning.create.departments_label">Отделы</label>
+                <div class="departments-checkboxes" id="planning-departments">
+                  <p class="loading" data-i18n="planning.loading">Загрузка…</p>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="planning-rounds-chat"
+                       data-i18n="planning.create.rounds_label">Раундов</label>
+                <select id="planning-rounds-chat" name="rounds" class="form-control">
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3" selected>3</option>
+                  <option value="4">4</option>
+                  <option value="5">5</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="planning-profile-chat"
+                       data-i18n="planning.create.profile_label">Режим</label>
+                <select id="planning-profile-chat" name="model_profile" class="form-control">
+                  <option value="base" selected
+                          data-i18n="planning.create.profile_base">Обычный (Sonnet)</option>
+                  <option value="deep"
+                          data-i18n="planning.create.profile_deep">Глубокий (Opus на синтезе)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="planning-cost-limit-chat"
+                       data-i18n="planning.create.cost_limit_label">Лимит расходов</label>
+                <select id="planning-cost-limit-chat" name="cost_limit_usd" class="form-control">
+                  <option value="5">$5</option>
+                  <option value="10" selected>$10</option>
+                  <option value="25">$25</option>
+                  <option value="50">$50</option>
+                  <option value="100">$100</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="planning-topic"
+                       data-i18n="planning.create.topic_label">Тема</label>
+                <textarea id="planning-topic" name="topic" class="form-control planning-topic-textarea"
+                          rows="6"
+                          placeholder="Опиши задачу подробно: что нужно сделать, какие требования, ЦА, тон…"
+                          data-i18n-attr="placeholder:planning.create.topic_placeholder"></textarea>
+              </div>
+              <button type="button" class="primary"
+                      id="btn-planning-create"
+                      data-i18n="planning.create.button">Создать планёрку</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="chat-right-block">
+          <div class="chat-right-block-header">
+            📌 <span data-i18n="managing_director_tasks.title">Задачи Управляющего</span>
+          </div>
+          <div class="chat-right-block-content">
+            <div id="tasks-list" class="tasks-list">
+              <p class="loading" data-i18n="managing_director_tasks.loading">Загрузка…</p>
+            </div>
+            <button id="btn-add-managing-director-task" class="secondary"
+                    data-i18n="managing_director_tasks.add_button">+ Добавить задачу</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- View: Roles -->
+    <section class="view view-roles" data-view="roles" hidden>
+      <div class="view-header">
+        <h1 data-i18n="roles.title">Роли</h1>
+        <button id="btn-new-role" class="primary"
+                aria-label="Add new role"
+                title="Add new role"
+                data-i18n-attr="title:roles.addRoleTitle,aria-label:roles.addRoleTitle"
+                data-i18n="roles.addRole">+ Новая роль</button>
+      </div>
+      <div id="roles-body" class="roles-body">
+        <p class="muted" data-i18n="roles.loading">Загрузка…</p>
+      </div>
+    </section>
+
+    <!-- Live stream (collapsible bottom panel) -->
+    <section id="live" class="live">
+      <div class="live-header">
+        <button id="live-toggle" class="live-toggle" type="button" aria-expanded="false">
+          <span class="live-arrow">▸</span>
+          <strong data-i18n="live.title">Live-вывод сессии</strong>
+          <span class="muted" id="live-hint" data-i18n="live.hint">когда команда работает — здесь поток событий</span>
+        </button>
+        <div class="theme-toggle live-mode-toggle" role="group" aria-label="Live output mode"
+             data-i18n-attr="aria-label:live.mode_aria">
+          <button data-live-mode="human" title="Human-readable only: what the team-lead thinks and does"
+                  data-i18n-attr="title:live.mode.human_title">👤</button>
+          <button data-live-mode="raw" title="Full stream-json + every tool call"
+                  data-i18n-attr="title:live.mode.raw_title">🤖</button>
+        </div>
+      </div>
+      <pre id="live-body"></pre>
+    </section>
+  </main>
+
+  <!-- Right panel удалена целиком: «Собрать планёрку» и «Задачи Управляющего»
+       живут только в /chat. -->
+
+</div>
+
+<!-- ============== Универсальная модалка-prompt ============== -->
+<div id="modal-prompt" class="modal" hidden>
+  <div class="modal-content" style="width: 460px;">
+    <header>
+      <span id="prompt-title">…</span>
+      <button class="close" data-prompt-cancel>✕</button>
+    </header>
+    <div class="modal-body">
+      <textarea id="prompt-input" rows="3" style="width:100%; padding:8px 11px; border:1px solid var(--border); border-radius:6px; background:var(--surface); color:var(--text); font:inherit; resize:vertical"></textarea>
+      <div class="actions">
+        <button data-prompt-cancel data-i18n="common.cancel">Отмена</button>
+        <button class="primary" data-prompt-ok data-i18n="common.ok">OK</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============== Универсальная модалка-confirm ============== -->
+<div id="modal-confirm" class="modal" hidden>
+  <div class="modal-content" style="width: 420px;">
+    <header>
+      <span data-i18n="modal.confirm.title">Подтверди действие</span>
+      <button class="close" data-confirm-cancel>✕</button>
+    </header>
+    <div class="modal-body">
+      <div id="confirm-text" style="margin-bottom: 16px;">…</div>
+      <div class="actions">
+        <button data-confirm-cancel data-i18n="common.cancel">Отмена</button>
+        <button class="primary" data-confirm-ok data-i18n="common.ok">OK</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============== Модалка usage ============== -->
+<div id="modal-usage" class="modal" hidden>
+  <div class="modal-content">
+    <header>
+      <span data-i18n="usage.title">Использование подписки Claude</span>
+      <button class="close" data-close="modal-usage">✕</button>
+    </header>
+    <div class="modal-body" id="modal-usage-body">…</div>
+  </div>
+</div>
+
+<!-- ============== Модалка задачи ============== -->
+<div id="modal-task" class="modal" hidden>
+  <div class="modal-content">
+    <header>
+      <span id="modal-task-title">…</span>
+      <button class="close" data-close="modal-task">✕</button>
+    </header>
+    <div class="modal-body" id="modal-task-body">…</div>
+  </div>
+</div>
+
+<!-- ============== Модалка новой задачи ============== -->
+<div id="modal-new" class="modal" hidden>
+  <div class="modal-content">
+    <header>
+      <span data-i18n="modal.new.title">Новая задача</span>
+      <button class="close" data-close="modal-new">✕</button>
+    </header>
+    <form id="form-new-task" class="modal-body">
+      <label><span data-i18n="modal.new.field.title">Заголовок</span><input name="title" required></label>
+      <label><span data-i18n="modal.new.field.description">Описание</span><textarea name="description" rows="6" placeholder="**TL;DR**: краткая суть в одной строке&#10;&#10;Детали:&#10;..."
+             data-i18n-attr="placeholder:modal.new.description_placeholder"></textarea></label>
+      <div class="row">
+        <label><span data-i18n="modal.new.field.priority">Приоритет</span>
+          <select name="priority">
+            <option value="P0">P0</option>
+            <option value="P1">P1</option>
+            <option value="P2" selected>P2</option>
+            <option value="P3">P3</option>
+          </select>
+        </label>
+        <label><span data-i18n="modal.new.field.assignee">Назначить</span>
+          <select name="assignee" id="new-task-assignee">
+            <!-- Опции загружаются динамически из /api/departments/<current>/roles
+                 при открытии модалки (F1 ADR-009 Phase 1.7). -->
+          </select>
+        </label>
+        <label><span data-i18n="modal.new.field.project">Проект</span>
+          <select name="project" id="new-task-project">
+            <option value="">— Без проекта —</option>
+            <!-- Опции загружаются из /api/projects/list при открытии модалки. -->
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" name="requires_approval"> Approval</label>
+        <label>
+          <span data-i18n="task.model_hint">Модель (подсказка)</span>
+          <select id="new-task-model-hint" name="model_hint">
+            <option value="auto" selected data-i18n="common.auto">авто</option>
+            <option value="haiku">haiku</option>
+            <option value="sonnet">sonnet</option>
+            <option value="opus">opus</option>
+          </select>
+        </label>
+      </div>
+      <div class="actions">
+        <button type="button" data-close="modal-new" data-i18n="common.cancel">Отмена</button>
+        <button type="button" id="btn-open-inter-dept"
+                class="secondary"
+                hidden
+                data-i18n="modal.new.btn.inter_dept"
+                title="Request work from another department"
+                data-i18n-attr="title:modal.new.btn.inter_dept_title">+ Запросить у другого отдела</button>
+        <button type="submit" class="primary" data-i18n="common.create">Создать</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============== S11.2: Модалка inter-department запроса ============== -->
+<div id="modal-inter-dept" class="modal" hidden role="dialog" aria-modal="true"
+     aria-labelledby="modal-inter-dept-title">
+  <div class="modal-content">
+    <header>
+      <span id="modal-inter-dept-title" data-i18n="modal.inter_dept.title">Запрос другому отделу</span>
+      <button class="close" data-close="modal-inter-dept"
+              aria-label="Close" data-i18n-attr="aria-label:common.close">✕</button>
+    </header>
+    <form id="form-inter-dept" class="modal-body">
+      <label>
+        <span data-i18n="modal.inter_dept.field.target">Отдел-исполнитель</span>
+        <select name="target_department_id" id="inter-dept-target" required></select>
+      </label>
+      <label>
+        <span data-i18n="modal.inter_dept.field.title">Заголовок</span>
+        <input name="title" required maxlength="120"
+               data-i18n-attr="placeholder:modal.inter_dept.field.title_placeholder"
+               placeholder="Кратко — что нужно от отдела">
+      </label>
+      <label>
+        <span data-i18n="modal.inter_dept.field.description">Описание</span>
+        <textarea name="description" rows="4"
+                  data-i18n-attr="placeholder:modal.inter_dept.field.description_placeholder"
+                  placeholder="Контекст, дедлайн, требования…"></textarea>
+      </label>
+      <div class="row">
+        <label>
+          <span data-i18n="modal.inter_dept.field.priority">Приоритет</span>
+          <select name="priority" id="inter-dept-priority">
+            <option value="P1">P1</option>
+            <option value="P2">P2</option>
+            <option value="P3" selected>P3</option>
+          </select>
+        </label>
+      </div>
+      <div id="inter-dept-capacity-hint" class="capacity-hint" aria-live="polite" hidden></div>
+      <div id="inter-dept-error" class="form-error" role="alert" hidden></div>
+      <div class="actions">
+        <button type="button" data-close="modal-inter-dept" data-i18n="common.cancel">Отмена</button>
+        <button type="submit" class="primary" data-i18n="modal.inter_dept.submit">Запросить</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============== S11.2: Модалка counter-proposal ============== -->
+<div id="modal-counter" class="modal" hidden role="dialog" aria-modal="true"
+     aria-labelledby="modal-counter-title">
+  <div class="modal-content">
+    <header>
+      <span id="modal-counter-title" data-i18n="modal.counter.title">Counter-proposal</span>
+      <button class="close" data-close="modal-counter"
+              aria-label="Close" data-i18n-attr="aria-label:common.close">✕</button>
+    </header>
+    <form id="form-counter" class="modal-body">
+      <div class="muted" id="modal-counter-target"></div>
+      <label>
+        <span data-i18n="modal.counter.field.priority">Новый приоритет</span>
+        <select name="priority" id="counter-priority">
+          <option value="">— оставить как есть —</option>
+          <option value="P1">P1</option>
+          <option value="P2">P2</option>
+          <option value="P3">P3</option>
+        </select>
+      </label>
+      <label>
+        <span data-i18n="modal.counter.field.comment">Комментарий (обязательно)</span>
+        <textarea name="comment" rows="4" required
+                  data-i18n-attr="placeholder:modal.counter.field.comment_placeholder"
+                  placeholder="Объясни почему предлагаешь изменения…"></textarea>
+      </label>
+      <div id="counter-error" class="form-error" role="alert" hidden></div>
+      <div class="actions">
+        <button type="button" data-close="modal-counter" data-i18n="common.cancel">Отмена</button>
+        <button type="submit" class="primary" data-i18n="modal.counter.submit">Отправить</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============== S16.3: Overlay горячих клавиш (? / Cmd+/) ============== -->
+<div id="modal-shortcuts" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-shortcuts-title">
+  <div class="modal-content" style="max-width:480px;">
+    <header>
+      <span id="modal-shortcuts-title" data-i18n="learn.toc.shortcuts">Горячие клавиши</span>
+      <button class="close" data-close="modal-shortcuts" aria-label="Close"
+              data-i18n-attr="aria-label:common.close">✕</button>
+    </header>
+    <div class="modal-body" id="modal-shortcuts-body"></div>
+  </div>
+</div>
+
+<!-- ============== Модалка роли (создание / редактирование) ============== -->
+<div id="modal-role" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-role-title">
+  <div class="modal-content modal-role-content">
+    <header>
+      <span id="modal-role-title" data-i18n="roles.modalTitle.new">Новая роль</span>
+      <button class="close" id="btn-role-modal-close" aria-label="Close" title="Close"
+              data-i18n-attr="aria-label:common.close,title:common.close">✕</button>
+    </header>
+    <form id="form-role" class="modal-body">
+      <div class="roles-form-grid">
+        <label class="roles-field-full">
+          <span data-i18n="roles.field.name">Имя (slug)</span>
+          <input name="name" id="role-field-name" pattern="^[a-z][a-z0-9\-]{0,31}$" required maxlength="32"
+                 placeholder="my-role" autocomplete="off"
+                 title="Lowercase a–z, 0–9, hyphens only. Must start with a letter."
+                 data-i18n-attr="title:roles.field.nameTooltip">
+          <span class="roles-field-hint" data-i18n="roles.field.nameHint">Только a–z, 0–9, дефис. Начало — буква.</span>
+        </label>
+        <label class="roles-field-full">
+          <span data-i18n="roles.field.description">Описание</span>
+          <input name="description" id="role-field-description" maxlength="100"
+                 placeholder="Brief role description (up to 100 chars)"
+                 data-i18n-attr="placeholder:roles.field.descriptionPlaceholder">
+        </label>
+        <label>
+          <span data-i18n="roles.field.llm">LLM-провайдер</span>
+          <select name="llm" id="role-field-llm">
+            <option value="claude">claude</option>
+            <option value="openai">openai</option>
+            <option value="ollama">ollama</option>
+          </select>
+        </label>
+        <label>
+          <span data-i18n="roles.field.model">Модель</span>
+          <div id="role-model-container" class="role-model-container">
+            <!-- Claude models -->
+            <select id="role-model-claude" class="role-model-select" data-for-llm="claude"
+                    aria-label="Claude model" data-i18n-attr="aria-label:roles.field.modelClaude">
+              <option value="claude-opus-4-7">claude-opus-4-7 (most capable)</option>
+              <option value="claude-sonnet-4-6" selected>claude-sonnet-4-6 (fast, recommended)</option>
+              <option value="claude-haiku-4-5-20251001">claude-haiku-4-5 (lightweight)</option>
+            </select>
+            <!-- OpenAI models -->
+            <select id="role-model-openai" class="role-model-select" data-for-llm="openai" hidden
+                    aria-label="OpenAI model" data-i18n-attr="aria-label:roles.field.modelOpenAI">
+              <option value="gpt-4o">gpt-4o (best quality)</option>
+              <option value="gpt-4o-mini">gpt-4o-mini (fast, cheaper)</option>
+            </select>
+            <!-- Ollama models -->
+            <div id="role-model-ollama" class="role-model-ollama-wrap" data-for-llm="ollama" hidden>
+              <select id="role-model-ollama-select" class="role-model-select"
+                      aria-label="Ollama model" data-i18n-attr="aria-label:roles.field.modelOllama">
+                <option value="llama3.1">llama3.1</option>
+                <option value="qwen2.5-coder">qwen2.5-coder</option>
+                <option value="mistral">mistral</option>
+                <option value="">-- custom --</option>
+              </select>
+              <input type="text" id="role-model-ollama-custom" class="role-model-input"
+                     placeholder="or type model name…" style="display:none;"
+                     data-i18n-attr="placeholder:roles.field.modelOllamaCustom">
+            </div>
+          </div>
+        </label>
+        <label>
+          <span data-i18n="roles.field.temperature">Temperature</span>
+          <input name="temperature" id="role-field-temperature" type="number" min="0" max="2" step="0.1" value="1">
+        </label>
+        <label>
+          <span data-i18n="roles.field.maxTokens">Max tokens</span>
+          <input name="max_tokens" id="role-field-max-tokens" type="number" min="1" max="200000" step="1" value="8096">
+        </label>
+        <label class="roles-field-full">
+          <span data-i18n="roles.field.systemPrompt">Системный промт</span>
+          <textarea name="system_prompt" id="role-field-system-prompt" rows="8"
+                    placeholder="Role description, behaviour, responsibilities…"
+                    data-i18n-attr="placeholder:roles.field.systemPromptPlaceholder"></textarea>
+        </label>
+      </div>
+      <div class="actions">
+        <button type="button" id="btn-role-cancel" data-i18n="common.cancel">Отмена</button>
+        <button type="submit" class="primary" id="btn-role-save" data-i18n="common.save">Сохранить</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============== Demo confirmation modal ============== -->
+<div id="modal-demo-confirm" class="modal" hidden aria-modal="true" role="dialog" aria-labelledby="demo-confirm-title">
+  <div class="modal-content" style="width: 440px;">
+    <header>
+      <span id="demo-confirm-title" data-i18n="demo.confirm_title">Загрузить демо-данные?</span>
+      <button class="close" id="btn-demo-confirm-close" aria-label="Close"
+              data-i18n-attr="aria-label:common.close">✕</button>
+    </header>
+    <div class="modal-body">
+      <p id="demo-confirm-body" style="margin-bottom: 20px;" data-i18n="demo.confirm_body">Это создаст ~5 демо-задач. Удалить можно кнопкой «Очистить демо».</p>
+      <div class="actions">
+        <button type="button" id="btn-demo-confirm-cancel" data-i18n="common.cancel">Отмена</button>
+        <button type="button" id="btn-demo-confirm-ok" class="primary" data-i18n="demo.confirm_ok">Загрузить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============== ADR-009 §2.7.1 — Модалка «+ Department» (F1) ==============
+  Fast-path для готовых отделов из knowledge-work-plugins.
+  Активный шаблон: marketing (Phase 2). Остальные 10 — disabled (Phase 3).
+  Внизу — кнопка «Создать через HR», открывает старую модалку ADR-004.
+-->
+<div id="modal-add-department" class="modal" hidden role="dialog" aria-modal="true"
+     aria-labelledby="modal-add-department-title">
+  <div class="modal-content modal-add-department">
+    <header>
+      <span id="modal-add-department-title"
+            data-i18n="sidebar.add_department.title">Добавить отдел</span>
+      <button class="close" type="button" id="btn-add-dept-close"
+              data-i18n-attr="aria-label:common.close,title:common.close"
+              aria-label="Close" title="Close">✕</button>
+    </header>
+
+    <div class="modal-body add-dept-body">
+
+      <h3 class="add-dept-section-title"
+          data-i18n="sidebar.add_department.ready_templates">
+        🚀 Готовые шаблоны
+      </h3>
+
+      <div class="add-dept-grid" role="list">
+        <!-- АКТИВНЫЙ: Marketing (Phase 2) -->
+        <button type="button" class="add-dept-card add-dept-card-active"
+                data-template-id="marketing-v2"
+                role="listitem"
+                data-i18n-attr="aria-label:dept.marketing.name">
+          <span class="add-dept-card-ico" aria-hidden="true">📣</span>
+          <span class="add-dept-card-name" data-i18n="dept.marketing.name">Marketing</span>
+        </button>
+
+        <!-- DISABLED — 10 шаблонов Phase 3 -->
+        <button type="button" class="add-dept-card add-dept-card-disabled"
+                data-template-id="sales-v2" disabled aria-disabled="true"
+                title="Доступно в Фазе 3"
+                data-i18n-attr="title:sidebar.add_department.coming_soon,aria-label:dept.sales.name"
+                role="listitem">
+          <span class="add-dept-card-ico" aria-hidden="true">🤝</span>
+          <span class="add-dept-card-name" data-i18n="dept.sales.name">Sales</span>
+          <span class="add-dept-card-badge"
+                data-i18n="sidebar.add_department.phase3_badge">скоро</span>
+        </button>
+
+        <button type="button" class="add-dept-card add-dept-card-disabled"
+                data-template-id="legal-v2" disabled aria-disabled="true"
+                title="Доступно в Фазе 3"
+                data-i18n-attr="title:sidebar.add_department.coming_soon,aria-label:dept.legal.name"
+                role="listitem">
+          <span class="add-dept-card-ico" aria-hidden="true">⚖️</span>
+          <span class="add-dept-card-name" data-i18n="dept.legal.name">Legal</span>
+          <span class="add-dept-card-badge"
+                data-i18n="sidebar.add_department.phase3_badge">скоро</span>
+        </button>
+
+        <button type="button" class="add-dept-card add-dept-card-disabled"
+                data-template-id="finance-v2" disabled aria-disabled="true"
+                title="Доступно в Фазе 3"
+                data-i18n-attr="title:sidebar.add_department.coming_soon,aria-label:dept.finance.name"
+                role="listitem">
+          <span class="add-dept-card-ico" aria-hidden="true">💰</span>
+          <span class="add-dept-card-name" data-i18n="dept.finance.name">Finance</span>
+          <span class="add-dept-card-badge"
+                data-i18n="sidebar.add_department.phase3_badge">скоро</span>
+        </button>
+
+        <button type="button" class="add-dept-card add-dept-card-disabled"
+                data-template-id="customer-support-v2" disabled aria-disabled="true"
+                title="Доступно в Фазе 3"
+                data-i18n-attr="title:sidebar.add_department.coming_soon,aria-label:dept.customer_support.name"
+                role="listitem">
+          <span class="add-dept-card-ico" aria-hidden="true">🎧</span>
+          <span class="add-dept-card-name"
+                data-i18n="dept.customer_support.name">Customer Support</span>
+          <span class="add-dept-card-badge"
+                data-i18n="sidebar.add_department.phase3_badge">скоро</span>
+        </button>
+
+        <button type="button" class="add-dept-card add-dept-card-disabled"
+                data-template-id="product-management-v2" disabled aria-disabled="true"
+                title="Доступно в Фазе 3"
+                data-i18n-attr="title:sidebar.add_department.coming_soon,aria-label:dept.product_management.name"
+                role="listitem">
+          <span class="add-dept-card-ico" aria-hidden="true">📦</span>
+          <span class="add-dept-card-name"
+                data-i18n="dept.product_management.name">Product Management</span>
+          <span class="add-dept-card-badge"
+                data-i18n="sidebar.add_department.phase3_badge">скоро</span>
+        </button>
+
+        <button type="button" class="add-dept-card add-dept-card-disabled"
+                data-template-id="engineering-v2" disabled aria-disabled="true"
+                title="Доступно в Фазе 3"
+                data-i18n-attr="title:sidebar.add_department.coming_soon,aria-label:dept.engineering.name"
+                role="listitem">
+          <span class="add-dept-card-ico" aria-hidden="true">💻</span>
+          <span class="add-dept-card-name"
+                data-i18n="dept.engineering.name">Engineering</span>
+          <span class="add-dept-card-badge"
+                data-i18n="sidebar.add_department.phase3_badge">скоро</span>
+        </button>
+
+        <button type="button" class="add-dept-card add-dept-card-disabled"
+                data-template-id="human-resources-v2" disabled aria-disabled="true"
+                title="Доступно в Фазе 3"
+                data-i18n-attr="title:sidebar.add_department.coming_soon,aria-label:dept.human_resources.name"
+                role="listitem">
+          <span class="add-dept-card-ico" aria-hidden="true">👥</span>
+          <span class="add-dept-card-name"
+                data-i18n="dept.human_resources.name">Human Resources</span>
+          <span class="add-dept-card-badge"
+                data-i18n="sidebar.add_department.phase3_badge">скоро</span>
+        </button>
+
+        <button type="button" class="add-dept-card add-dept-card-disabled"
+                data-template-id="design-v2" disabled aria-disabled="true"
+                title="Доступно в Фазе 3"
+                data-i18n-attr="title:sidebar.add_department.coming_soon,aria-label:dept.design.name"
+                role="listitem">
+          <span class="add-dept-card-ico" aria-hidden="true">🎨</span>
+          <span class="add-dept-card-name" data-i18n="dept.design.name">Design</span>
+          <span class="add-dept-card-badge"
+                data-i18n="sidebar.add_department.phase3_badge">скоро</span>
+        </button>
+
+        <button type="button" class="add-dept-card add-dept-card-disabled"
+                data-template-id="data-v2" disabled aria-disabled="true"
+                title="Доступно в Фазе 3"
+                data-i18n-attr="title:sidebar.add_department.coming_soon,aria-label:dept.data.name"
+                role="listitem">
+          <span class="add-dept-card-ico" aria-hidden="true">📊</span>
+          <span class="add-dept-card-name" data-i18n="dept.data.name">Data</span>
+          <span class="add-dept-card-badge"
+                data-i18n="sidebar.add_department.phase3_badge">скоро</span>
+        </button>
+
+        <button type="button" class="add-dept-card add-dept-card-disabled"
+                data-template-id="operations-v2" disabled aria-disabled="true"
+                title="Доступно в Фазе 3"
+                data-i18n-attr="title:sidebar.add_department.coming_soon,aria-label:dept.operations.name"
+                role="listitem">
+          <span class="add-dept-card-ico" aria-hidden="true">⚙️</span>
+          <span class="add-dept-card-name"
+                data-i18n="dept.operations.name">Operations</span>
+          <span class="add-dept-card-badge"
+                data-i18n="sidebar.add_department.phase3_badge">скоро</span>
+        </button>
+      </div>
+
+      <div class="add-dept-divider" role="separator" aria-hidden="true"></div>
+
+      <button type="button" class="add-dept-hr-btn" id="btn-add-dept-hr-custom"
+              data-i18n="sidebar.add_department.hr_custom">
+        🧑‍💼 Создать через HR (custom)
+      </button>
+
+      <div id="add-dept-error" class="add-dept-error" hidden></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============== Модалка создания отдела (S10.4) ============== -->
+<div id="modal-create-department" class="modal" hidden role="dialog" aria-modal="true"
+     aria-labelledby="modal-create-department-title">
+  <div class="modal-content modal-create-department">
+    <header>
+      <span id="modal-create-department-title" data-i18n="dept.create.title">+ Создать отдел</span>
+      <button class="close" type="button" id="btn-create-dept-close"
+              data-i18n-attr="aria-label:common.close,title:common.close"
+              aria-label="Close" title="Close">✕</button>
+    </header>
+
+    <div class="modal-body create-dept-body">
+      <!-- ===== Step 1: form ===== -->
+      <section class="create-dept-step" data-step="1" id="create-dept-step-1">
+        <h3 class="create-dept-step-title" data-i18n="dept.create.step1.title">Шаг 1: что за отдел</h3>
+        <form id="form-create-dept" class="create-dept-form" autocomplete="off">
+          <label>
+            <span data-i18n="dept.create.field.name">Название</span>
+            <input type="text" name="name" id="create-dept-name" required
+                   maxlength="80" autocomplete="off"
+                   placeholder="Маркетинг"
+                   data-i18n-attr="placeholder:dept.create.field.name_placeholder">
+          </label>
+          <label>
+            <span data-i18n="dept.create.field.description">Описание</span>
+            <textarea name="description" id="create-dept-description" rows="3"
+                      placeholder="Что будет делать отдел: цели, аудитория, формат…"
+                      data-i18n-attr="placeholder:dept.create.field.description_placeholder"></textarea>
+          </label>
+
+          <fieldset class="create-dept-templates"
+                    aria-labelledby="create-dept-templates-label">
+            <legend id="create-dept-templates-label"
+                    data-i18n="dept.create.field.template_hint">Подсказка шаблона (optional)</legend>
+            <div class="create-dept-templates-grid" role="radiogroup"
+                 data-i18n-attr="aria-label:dept.create.field.template_hint"
+                 aria-label="Подсказка шаблона">
+              <label class="create-dept-template-radio">
+                <input type="radio" name="template_hint" value="marketing">
+                <span class="ico" aria-hidden="true">📣</span>
+                <span class="lbl" data-i18n="dept.create.template.marketing">Маркетинг</span>
+              </label>
+              <label class="create-dept-template-radio">
+                <input type="radio" name="template_hint" value="design">
+                <span class="ico" aria-hidden="true">🎨</span>
+                <span class="lbl" data-i18n="dept.create.template.design">Дизайн</span>
+              </label>
+              <label class="create-dept-template-radio">
+                <input type="radio" name="template_hint" value="sales">
+                <span class="ico" aria-hidden="true">💼</span>
+                <span class="lbl" data-i18n="dept.create.template.sales">Продажи</span>
+              </label>
+              <label class="create-dept-template-radio">
+                <input type="radio" name="template_hint" value="support">
+                <span class="ico" aria-hidden="true">🛟</span>
+                <span class="lbl" data-i18n="dept.create.template.support">Поддержка</span>
+              </label>
+              <label class="create-dept-template-radio">
+                <input type="radio" name="template_hint" value="operations">
+                <span class="ico" aria-hidden="true">⚙️</span>
+                <span class="lbl" data-i18n="dept.create.template.operations">Операции</span>
+              </label>
+              <label class="create-dept-template-radio">
+                <input type="radio" name="template_hint" value="" checked>
+                <span class="ico" aria-hidden="true">✨</span>
+                <span class="lbl" data-i18n="dept.create.template.ai">Подобрать AI</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div id="create-dept-step1-error" class="create-dept-error" hidden></div>
+
+          <div class="actions">
+            <button type="button" id="btn-create-dept-cancel"
+                    data-i18n="common.cancel">Отмена</button>
+            <button type="submit" class="primary" id="btn-create-dept-start"
+                    data-i18n="dept.create.step1.submit">Создать</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ===== Step 2: chat with HR ===== -->
+      <section class="create-dept-step" data-step="2" id="create-dept-step-2" hidden>
+        <h3 class="create-dept-step-title" data-i18n="dept.create.step2.title">Шаг 2: диалог с HR</h3>
+
+        <div class="create-dept-chat" id="create-dept-chat"
+             role="log" aria-live="polite" aria-atomic="false"
+             data-i18n-attr="aria-label:dept.create.step2.chat_aria"
+             aria-label="HR-диалог">
+          <!-- Сообщения рендерятся из JS -->
+        </div>
+
+        <div class="create-dept-state" id="create-dept-state" aria-live="polite">
+          <span class="create-dept-state-dot" aria-hidden="true"></span>
+          <span id="create-dept-state-label" data-i18n="dept.create.state.hr_planning">HR планирует…</span>
+        </div>
+
+        <form id="form-create-dept-answer" class="create-dept-answer-form">
+          <label class="sr-only" for="create-dept-answer-input"
+                 data-i18n="dept.create.step2.answer_label">Ваш ответ HR</label>
+          <textarea id="create-dept-answer-input" rows="2"
+                    placeholder="Напишите HR изменения или подтвердите план…"
+                    data-i18n-attr="placeholder:dept.create.step2.answer_placeholder"></textarea>
+          <button type="submit" class="primary" id="btn-create-dept-answer"
+                  data-i18n="dept.create.step2.send">Отправить</button>
+        </form>
+
+        <div id="create-dept-step2-error" class="create-dept-error" hidden></div>
+
+        <div class="actions">
+          <button type="button" id="btn-create-dept-edit"
+                  data-i18n="dept.create.step2.edit">Изменить</button>
+          <button type="button" class="primary" id="btn-create-dept-approve"
+                  data-i18n="dept.create.step2.approve">Активировать</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- ============== F2 (1.7): Модалка контекста компании ============== -->
+<div id="modal-company-context" class="modal" hidden role="dialog" aria-modal="true"
+     aria-labelledby="modal-company-context-title">
+  <div class="modal-content" style="width: 560px;">
+    <header>
+      <span id="modal-company-context-title" data-i18n="onboarding.company_context.title">Контекст компании</span>
+      <button class="close" type="button" id="btn-company-context-close"
+              data-i18n-attr="aria-label:common.close,title:common.close"
+              aria-label="Close" title="Close">✕</button>
+    </header>
+    <form id="form-company-context" class="modal-body">
+      <p class="form-hint" data-i18n="onboarding.company_context.hint">
+        Заполните информацию о вашей компании. Эти данные будут использованы командой при принятии решений.
+      </p>
+
+      <label>
+        <span data-i18n="onboarding.company_context.field.name">Название компании</span>
+        <input type="text" name="name" id="company-context-name" required maxlength="200"
+               placeholder="Например: Acme" autocomplete="off"
+               data-i18n-attr="placeholder:onboarding.company_context.field.name_placeholder">
+      </label>
+
+      <label>
+        <span data-i18n="onboarding.company_context.field.description">Чем занимается компания</span>
+        <textarea name="description" id="company-context-description" rows="3"
+                  placeholder="Описание основного вида деятельности, продуктов, услуг…"
+                  data-i18n-attr="placeholder:onboarding.company_context.field.description_placeholder"></textarea>
+      </label>
+
+      <label>
+        <span data-i18n="onboarding.company_context.field.brand_voice">Brand voice / Тон коммуникации</span>
+        <textarea name="brand_voice" id="company-context-brand-voice" rows="3"
+                  placeholder="Как общается компания? Формальный, дружелюбный, авторитетный, созидательный…"
+                  data-i18n-attr="placeholder:onboarding.company_context.field.brand_voice_placeholder"></textarea>
+      </label>
+
+      <label>
+        <span data-i18n="onboarding.company_context.field.values">Ценности и принципы</span>
+        <textarea name="values" id="company-context-values" rows="3"
+                  placeholder="Основные ценности компании, философия, принципы работы…"
+                  data-i18n-attr="placeholder:onboarding.company_context.field.values_placeholder"></textarea>
+      </label>
+
+      <label>
+        <span data-i18n="onboarding.company_context.field.audience">Целевая аудитория</span>
+        <textarea name="audience" id="company-context-audience" rows="3"
+                  placeholder="Кто использует/покупает ваши продукты? Возраст, интересы, боли…"
+                  data-i18n-attr="placeholder:onboarding.company_context.field.audience_placeholder"></textarea>
+      </label>
+
+      <div id="company-context-error" class="form-error" role="alert" hidden></div>
+
+      <div class="actions">
+        <button type="button" id="btn-company-context-skip" class="secondary"
+                data-i18n="onboarding.company_context.btn_skip">Пропустить</button>
+        <button type="submit" class="primary" data-i18n="onboarding.company_context.btn_save">Сохранить</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============== First-run wizard ============== -->
+<div id="first-run-wizard" class="wizard-overlay" role="dialog" aria-modal="true"
+     aria-labelledby="wizard-title" style="display:none">
+  <div class="wizard-container">
+    <!-- Progress bar -->
+    <div class="wizard-progress" role="progressbar" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1">
+      <div class="wizard-progress-bar" id="wizard-progress-bar"></div>
+    </div>
+
+    <!-- Step indicators -->
+    <div class="wizard-step-dots" aria-hidden="true">
+      <span class="wizard-dot active" data-dot="1"></span>
+      <span class="wizard-dot" data-dot="2"></span>
+      <span class="wizard-dot" data-dot="3"></span>
+      <span class="wizard-dot" data-dot="4"></span>
+    </div>
+
+    <!-- Steps -->
+    <div class="wizard-steps">
+
+      <!-- Step 1: Language -->
+      <div class="wizard-step active" data-step="1">
+        <h2 id="wizard-title" class="wizard-title" data-i18n="wizard.step1.title">Выберите язык интерфейса</h2>
+
+        <div class="wizard-lang-grid">
+          <button type="button" class="wizard-lang-btn active" data-wizard-ui-locale="ru" aria-pressed="true">
+            <span class="wizard-lang-flag">🇷🇺</span>
+            <span class="wizard-lang-name">Русский</span>
+          </button>
+          <button type="button" class="wizard-lang-btn" data-wizard-ui-locale="en" aria-pressed="false">
+            <span class="wizard-lang-flag">🇬🇧</span>
+            <span class="wizard-lang-name">English</span>
+          </button>
+        </div>
+
+        <p class="wizard-sublabel" data-i18n="wizard.step1.subtitle_output">Язык вывода команды</p>
+        <p class="wizard-hint" data-i18n="wizard.step1.output_hint">Рекомендуется: совпадает с языком интерфейса</p>
+
+        <div class="wizard-lang-grid wizard-output-grid">
+          <button type="button" class="wizard-lang-btn active" data-wizard-output-locale="ru" aria-pressed="true">
+            <span class="wizard-lang-flag">🇷🇺</span>
+            <span class="wizard-lang-name">Русский</span>
+          </button>
+          <button type="button" class="wizard-lang-btn" data-wizard-output-locale="en" aria-pressed="false">
+            <span class="wizard-lang-flag">🇬🇧</span>
+            <span class="wizard-lang-name">English</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: Expertise -->
+      <div class="wizard-step" data-step="2">
+        <h2 class="wizard-title" data-i18n="wizard.step2.title">Расскажите о себе</h2>
+
+        <div class="wizard-expertise-grid" role="radiogroup" aria-label="Expertise">
+          <label class="wizard-expertise-card" data-wizard-expertise="tech">
+            <input type="radio" name="wizard-expertise" value="tech" class="sr-only">
+            <div class="wizard-expertise-inner">
+              <span class="wizard-expertise-ico">💻</span>
+              <div>
+                <div class="wizard-expertise-label" data-i18n="wizard.step2.tech_label">Я разработчик</div>
+                <div class="wizard-expertise-hint" data-i18n="wizard.step2.tech_hint">Технические детали, полные логи, имена инструментов</div>
+              </div>
+            </div>
+          </label>
+          <label class="wizard-expertise-card active" data-wizard-expertise="non-tech">
+            <input type="radio" name="wizard-expertise" value="non-tech" checked class="sr-only">
+            <div class="wizard-expertise-inner">
+              <span class="wizard-expertise-ico">🙋</span>
+              <div>
+                <div class="wizard-expertise-label" data-i18n="wizard.step2.nontech_label">Я не разработчик (рекомендуется)</div>
+                <div class="wizard-expertise-hint" data-i18n="wizard.step2.nontech_hint">Простые объяснения, акцент на результате</div>
+              </div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Step 3: Theme -->
+      <div class="wizard-step" data-step="3">
+        <h2 class="wizard-title" data-i18n="wizard.step3.title">Тема оформления</h2>
+
+        <div class="wizard-theme-grid">
+          <button type="button" class="wizard-theme-card" data-wizard-theme="light" aria-pressed="false">
+            <div class="wizard-theme-preview wizard-theme-preview-light">
+              <div class="wtp-bar"></div>
+              <div class="wtp-content">
+                <div class="wtp-card"></div>
+                <div class="wtp-card"></div>
+              </div>
+            </div>
+            <span class="wizard-theme-label" data-i18n="wizard.step3.light_label">Светлая</span>
+          </button>
+          <button type="button" class="wizard-theme-card" data-wizard-theme="dark" aria-pressed="false">
+            <div class="wizard-theme-preview wizard-theme-preview-dark">
+              <div class="wtp-bar"></div>
+              <div class="wtp-content">
+                <div class="wtp-card"></div>
+                <div class="wtp-card"></div>
+              </div>
+            </div>
+            <span class="wizard-theme-label" data-i18n="wizard.step3.dark_label">Тёмная</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 4: Done -->
+      <div class="wizard-step" data-step="4">
+        <div class="wizard-done-ico" aria-hidden="true">🎉</div>
+        <h2 class="wizard-title" data-i18n="wizard.step4.title">Готово!</h2>
+        <p class="wizard-body" data-i18n="wizard.step4.body">Всё настроено. Можно начать тур по интерфейсу или сразу приступить к работе.</p>
+        <p class="wizard-tip" data-i18n="wizard.step4.tip">Настройки всегда можно изменить в разделе «Настройки».</p>
+
+        <div class="wizard-done-actions">
+          <button type="button" id="wizard-start-tour" class="primary wizard-start-tour-btn"
+                  data-i18n="wizard.btn_start_tour">Начать тур</button>
+          <button type="button" id="wizard-open-learn" class="wizard-open-learn-btn"
+                  data-action="open-learn" data-i18n="wizard.btn_open_learn">Открыть обучение</button>
+          <button type="button" id="wizard-finish-skip" class="wizard-skip-btn"
+                  data-i18n="wizard.btn_skip">Пропустить</button>
+        </div>
+      </div>
+    </div><!-- /.wizard-steps -->
+
+    <!-- Nav buttons (shown on steps 1–3) -->
+    <div class="wizard-nav" id="wizard-nav">
+      <button type="button" id="wizard-prev" class="wizard-nav-btn wizard-nav-prev"
+              data-i18n="wizard.btn_prev" hidden>← Назад</button>
+      <button type="button" id="wizard-next" class="wizard-nav-btn wizard-nav-next primary"
+              data-i18n="wizard.btn_next">Дальше →</button>
+    </div>
+  </div>
+</div>
+
+<style>
+/* ============ First-run wizard ============ */
+.wizard-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0, 0, 0, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: wizardFadeIn 0.18s ease;
+}
+@keyframes wizardFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.wizard-container {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 44px 48px 36px;
+  max-width: 560px;
+  width: 90%;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.36);
+  animation: wizardSlideUp 0.18s ease;
+}
+@keyframes wizardSlideUp {
+  from { transform: translateY(18px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+/* Progress bar */
+.wizard-progress {
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+.wizard-progress-bar {
+  height: 100%;
+  background: var(--accent, #6b7ee8);
+  border-radius: 2px;
+  transition: width 0.22s ease;
+  width: 25%;
+}
+/* Step dots */
+.wizard-step-dots {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 28px;
+}
+.wizard-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border-2);
+  transition: background 0.15s;
+}
+.wizard-dot.active {
+  background: var(--accent, #6b7ee8);
+}
+/* Steps */
+.wizard-step { display: none; }
+.wizard-step.active { display: block; }
+/* Title */
+.wizard-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0 0 20px;
+  line-height: 1.25;
+}
+.wizard-sublabel {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-2);
+  margin: 20px 0 4px;
+}
+.wizard-hint {
+  font-size: 12px;
+  color: var(--text-3);
+  margin: 0 0 12px;
+}
+/* Language grid */
+.wizard-lang-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+.wizard-lang-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 12px;
+  border: 2px solid var(--border-2);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  font-size: 14px;
+}
+.wizard-lang-btn:hover {
+  border-color: var(--accent, #6b7ee8);
+  background: var(--surface-3);
+}
+.wizard-lang-btn.active,
+.wizard-lang-btn[aria-pressed="true"] {
+  border-color: var(--accent, #6b7ee8);
+  background: var(--surface-3);
+  box-shadow: 0 0 0 3px rgba(107, 126, 232, 0.15);
+}
+.wizard-lang-flag { font-size: 28px; line-height: 1; }
+.wizard-lang-name { font-size: 13px; font-weight: 500; }
+/* Expertise grid */
+.wizard-expertise-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 4px;
+}
+.wizard-expertise-card {
+  display: block;
+  padding: 16px 18px;
+  border: 2px solid var(--border-2);
+  border-radius: 12px;
+  background: var(--surface-2);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.wizard-expertise-card:hover {
+  border-color: var(--accent, #6b7ee8);
+  background: var(--surface-3);
+}
+.wizard-expertise-card.active {
+  border-color: var(--accent, #6b7ee8);
+  background: var(--surface-3);
+  box-shadow: 0 0 0 3px rgba(107, 126, 232, 0.15);
+}
+.wizard-expertise-inner {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.wizard-expertise-ico { font-size: 24px; line-height: 1; margin-top: 2px; }
+.wizard-expertise-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.wizard-expertise-hint {
+  font-size: 12px;
+  color: var(--text-3);
+}
+/* Theme grid */
+.wizard-theme-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 4px;
+}
+.wizard-theme-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+  border: 2px solid var(--border-2);
+  border-radius: 12px;
+  background: var(--surface-2);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.wizard-theme-card:hover {
+  border-color: var(--accent, #6b7ee8);
+}
+.wizard-theme-card.active,
+.wizard-theme-card[aria-pressed="true"] {
+  border-color: var(--accent, #6b7ee8);
+  box-shadow: 0 0 0 3px rgba(107, 126, 232, 0.15);
+}
+.wizard-theme-preview {
+  width: 100%;
+  height: 80px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(0,0,0,0.08);
+}
+.wizard-theme-preview-light { background: #f6f4ee; }
+.wizard-theme-preview-dark  { background: #262524; }
+.wizard-theme-preview-light .wtp-bar  { height: 12px; background: #e8e4da; }
+.wizard-theme-preview-dark  .wtp-bar  { height: 12px; background: #2e2d2b; }
+.wtp-content { display: flex; gap: 6px; padding: 8px; }
+.wizard-theme-preview-light .wtp-card { flex: 1; height: 44px; background: #fff; border-radius: 4px; }
+.wizard-theme-preview-dark  .wtp-card { flex: 1; height: 44px; background: #383734; border-radius: 4px; }
+.wizard-theme-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+/* Done step */
+.wizard-done-ico {
+  font-size: 48px;
+  text-align: center;
+  margin-bottom: 12px;
+  animation: wizardBounce 0.4s ease;
+}
+@keyframes wizardBounce {
+  0%   { transform: scale(0.6); opacity: 0; }
+  70%  { transform: scale(1.1); }
+  100% { transform: scale(1);   opacity: 1; }
+}
+.wizard-body {
+  font-size: 15px;
+  color: var(--text-2);
+  line-height: 1.55;
+  margin: 0 0 10px;
+}
+.wizard-tip {
+  font-size: 12px;
+  color: var(--text-3);
+  margin: 0 0 24px;
+}
+.wizard-done-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.wizard-start-tour-btn {
+  padding: 10px 24px;
+  font-size: 14px;
+}
+.wizard-skip-btn {
+  padding: 10px 20px;
+  font-size: 13px;
+  color: var(--text-3);
+  background: transparent;
+  border: 1px solid var(--border-2);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.wizard-skip-btn:hover {
+  color: var(--text);
+  border-color: var(--border-2);
+  background: var(--surface-2);
+}
+.wizard-open-learn-btn {
+  padding: 10px 20px;
+  font-size: 13px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.wizard-open-learn-btn:hover {
+  background: var(--accent-soft);
+  filter: brightness(1.08);
+}
+/* Nav */
+.wizard-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+.wizard-nav:has(#wizard-prev[hidden]) { justify-content: flex-end; }
+.wizard-nav-btn {
+  padding: 9px 20px;
+  font-size: 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.wizard-nav-prev {
+  background: transparent;
+  border: 1px solid var(--border-2);
+  color: var(--text-2);
+}
+.wizard-nav-prev:hover { background: var(--surface-2); }
+/* sr-only helper */
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+/* Settings danger section */
+.settings-section-danger .settings-section-title { color: var(--red, #e05252); }
+.settings-btn-danger {
+  color: var(--red, #e05252) !important;
+  border-color: var(--red, #e05252) !important;
+}
+.settings-btn-danger:hover { background: rgba(224, 82, 82, 0.08) !important; }
+</style>
+
+<script src="/static/app.js?v=7"></script>
+<script src="/static/js/chat.js?v=9"></script>
+<script src="/static/js/i18n.js"></script>
+<script src="/static/js/locale-switcher.js" defer></script>
+<script src="/static/js/tour.js" defer></script>
+</body>
+</html>

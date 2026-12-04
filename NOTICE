@@ -1,0 +1,14 @@
+devboard
+Copyright (c) 2026 rdm9x
+
+This product uses Anthropic Claude (via the `claude` CLI) as its underlying
+large language model. See Anthropic's Acceptable Use Policy:
+https://www.anthropic.com/legal/aup
+
+Third-party components are distributed under their respective licenses.
+
+vendored/knowledge-work-plugins/marketing/ is a verbatim subset of
+https://github.com/anthropics/knowledge-work-plugins (Apache License 2.0,
+see vendored/knowledge-work-plugins/LICENSE). Only the marketing plugin is
+vendored because it is the only department template that devboard inherits
+skills from (templates/departments/marketing-v2.yaml).

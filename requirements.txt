@@ -1,0 +1,10 @@
+# Runtime-зависимости devboard для Docker-сборки.
+# Источник: dashboard/pyproject.toml + mcp_server/pyproject.toml.
+# Dev-deps (pytest, ruff, coverage) — см. requirements-dev.txt, в образ НЕ кладём.
+
+flask>=3.0
+mcp>=1.0.0,<2
+openai>=1.0.0
+pydantic>=2.5
+pyyaml>=6.0
+httpx>=0.27

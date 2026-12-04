@@ -1,0 +1,25 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -e "./mcp_server[dev]" -e ./dashboard pytest
+      - name: MCP server tests
+        working-directory: mcp_server
+        run: pytest -q
+      - name: Dashboard tests
+        working-directory: dashboard
+        run: pytest -q
+      - name: Cross-cutting tests
+        run: pytest -q

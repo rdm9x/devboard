@@ -1,0 +1,846 @@
+{
+  "onboarding": {
+    "chat_moved": "This is the new place to chat with the Managing Director. The right panel has been moved here.",
+    "tour": {
+      "skip": "Skip",
+      "prev": "Back",
+      "next": "Next",
+      "finish": "Done",
+      "step1": {
+        "title": "Hi! Meet your AI team",
+        "body": "Seven roles — team-lead, backend, frontend, QA, architect, DevOps, tech-writer — collaborate on tasks as a single team. A quick minute to show you how it works."
+      },
+      "step2": {
+        "title": "Tasks flow through columns",
+        "body": "Tasks move from «To do» → «In progress» → «Review» → «Done». Each column reflects the current state of work."
+      },
+      "step3": {
+        "title": "Click a card for details",
+        "body": "Clicking a task card opens its details. Coloured chips show the priority, assigned role, and the LLM model being used."
+      },
+      "step4": {
+        "title": "Create tasks yourself",
+        "body": "Click «+ New task», describe what needs doing. The team-lead will break it down and delegate."
+      },
+      "step5": {
+        "title": "Inbox — your action queue",
+        "body": "Everything that needs your attention lands here: approvals, team questions, and work ready to be signed off."
+      },
+      "step6": {
+        "title": "Statistics — team metrics",
+        "body": "Token usage, model costs, activity heatmap — everything about how the team is spending its time and budget."
+      },
+      "step7": {
+        "title": "Roles — your team roster",
+        "body": "See who is on your team. You can add custom roles or edit existing ones — each role is a markdown system prompt."
+      },
+      "step8": {
+        "title": "Archive — completed work",
+        "body": "Done tasks older than 7 days live here. Nothing is deleted — the history is always accessible."
+      },
+      "step9": {
+        "title": "Settings — language, theme, team",
+        "body": "Change the interface language, colour theme, auto-mode limits, and team-lead expertise level."
+      },
+      "step10": {
+        "title": "Launch the team-lead",
+        "body": "▶ Start team — the team-lead reads the board, picks the next task and starts delegating. «⏹ Stop» ends the session."
+      },
+      "step11": {
+        "title": "Auto mode",
+        "body": "🤖 Auto — the team-lead starts the next session on their own whenever there are tasks in the queue. No need to click «Start» every time."
+      },
+      "step12": {
+        "title": "Chat with the team-lead",
+        "body": "Leave messages here — the team-lead reads them at the start of each session and reports back. This is your async communication channel."
+      }
+    }
+  },
+  "common": {
+    "cancel": "Cancel",
+    "ok": "OK",
+    "save": "Save",
+    "create": "Create",
+    "add": "Add",
+    "none_dash": "— none —",
+    "close": "Close",
+    "auto": "auto",
+    "loading": "Loading…"
+  },
+  "page": {
+    "title": "devboard · small team"
+  },
+  "nav": {
+    "brand": "Devboard",
+    "home": "Home",
+    "dashboard": "Owner Dashboard",
+    "chat": "Chat",
+    "inbox": "Inbox",
+    "board": "Board",
+    "archive": "Archive",
+    "settings": "Settings",
+    "roles": "Roles",
+    "roles_title": "Manage roles",
+    "stats": "Statistics",
+    "learn": "Learn",
+    "learn_title": "Learn — Tutorial"
+  },
+  "dashboard": {
+    "title": "Owner Dashboard",
+    "total": {
+      "hint": "Projects with progress and actions"
+    },
+    "empty": "No projects found"
+  },
+  "error": {
+    "load_projects": "Error loading projects"
+  },
+  "learn": {
+    "toc": {
+      "intro": "Introduction",
+      "tasks": "How to write tasks",
+      "departments": "How to create departments",
+      "hr": "Working with HR role",
+      "shortcuts": "Keyboard shortcuts"
+    },
+    "page": {
+      "intro": {
+        "title": "Introduction",
+        "body": "<h2>What is Devboard</h2><p>Devboard is a local AI development team that runs on your own computer. Not in the cloud, not on someone else's server — yours. You hire seven virtual specialists: team-lead, backend, QA, architect, frontend, DevOps, and tech-writer. You write tasks; they do the work.</p><p>The key difference from ChatGPT or Copilot: this is a <strong>team</strong>, not a single assistant. The team has a persistent task board — history carries over between sessions. The team-lead knows what happened yesterday, which tasks are in progress, what is stuck. This is not a one-off chat — it is a process.</p><p>Example: you want to build a landing page. You create one task: «Build landing page for product X». The team-lead breaks it down — frontend writes the HTML/CSS, backend wires up the contact form, tech-writer drafts the copy. You review and accept the result. All of this without you being involved in the work itself.</p><h2>7 team roles</h2><h3>👔 Team Lead</h3><p><strong>What they do:</strong> reads the board, breaks down tasks, delegates to roles, makes priority calls. The entry point — always runs first.<br><strong>Typical task:</strong> «Decompose \"Add chat\" and create subtasks for backend and frontend».<br><strong>Model:</strong> claude-opus — the most capable, needed for complex decisions and coordination.</p><h3>⚙️ Backend</h3><p><strong>What they do:</strong> writes server-side Python code, works with the database, REST APIs, integrations.<br><strong>Typical task:</strong> «Add GET /api/tasks/export that returns a CSV file».<br><strong>Model:</strong> claude-sonnet — fast and accurate for code.</p><h3>🔍 QA</h3><p><strong>What they do:</strong> writes and runs tests, finds bugs, files regression tasks.<br><strong>Typical task:</strong> «Verify the new endpoint handles an empty list correctly».<br><strong>Model:</strong> claude-sonnet — sufficient for tests and analysis.</p><h3>🏛️ Architect</h3><p><strong>What they do:</strong> designs system structure, writes ADRs (Architecture Decision Records), reviews solutions.<br><strong>Typical task:</strong> «Write ADR-007 on choosing between SQLite and PostgreSQL».<br><strong>Model:</strong> claude-opus — depth needed for architectural decisions.</p><h3>🎨 Frontend</h3><p><strong>What they do:</strong> writes HTML/CSS/JavaScript, builds interfaces, makes pages responsive.<br><strong>Typical task:</strong> «Add a dark mode toggle to the site header».<br><strong>Model:</strong> claude-sonnet — handles UI tasks efficiently.</p><h3>🛠️ DevOps</h3><p><strong>What they do:</strong> sets up Docker, CI/CD pipelines, deployments, monitoring, security.<br><strong>Typical task:</strong> «Write a Dockerfile for the Flask app with gunicorn».<br><strong>Model:</strong> claude-sonnet — standard configs do not need the heavy model.</p><h3>📝 Tech Writer</h3><p><strong>What they do:</strong> writes documentation, README, CHANGELOG, user guides.<br><strong>Typical task:</strong> «Write the Getting Started section for the README».<br><strong>Model:</strong> claude-sonnet — sufficient for technical writing.</p><h2>Task lifecycle</h2><pre><code>You created a task\n        ↓\n     todo  (in queue — waiting for team-lead)\n        ↓  team-lead picks it up\n      wip  (in progress with a role)\n        ↓  role finishes the work\n   review  (awaiting your sign-off)\n        ↓  you click «✓ Accept»\n      done  (closed)</code></pre><p>If the team-lead needs your input, the task moves to <strong>needs_approval</strong> and appears in Inbox. If a task is waiting on another task, it is <strong>blocked</strong>. You see all of this on the board in real time.</p><h2>What Devboard does not do</h2><ul><li><strong>Does not run code in production.</strong> It writes code and files on your computer — you handle the deploy.</li><li><strong>Does not send emails or make calls.</strong> No external communication without your involvement.</li><li><strong>Does not pay for API itself.</strong> Tokens are consumed from your Claude subscription.</li><li><strong>Does not remember context without the board.</strong> Anything not written into a task is lost between sessions.</li><li><strong>Does not make decisions for you.</strong> Final accept is always yours. The team cannot close a task without your approval.</li></ul>"
+      },
+      "tasks": {
+        "title": "How to write tasks",
+        "body": "<h2>Three parts of a good task</h2><p>Every task has three parts: <strong>Title</strong>, <strong>Description</strong>, and <strong>Acceptance</strong> criteria. The team-lead reads all three — that is the only input they have. If anything is unclear, they will ask a question and the task stalls. Writing clearly upfront saves you a day.</p><h2>Example 1 — UI bug</h2><div class=\"example-bad\"><p><strong>❌ Bad</strong></p><p><strong>Title:</strong> fix bug<br><strong>Description:</strong> something is off with the dates<br><strong>Acceptance:</strong> it should work</p></div><p><strong>Why this fails:</strong> the team-lead does not know <em>where</em> the bug is (which page?), <em>what exactly</em> is wrong with the dates (display? saving? format?), or <em>when</em> it reproduces. «It should work» cannot be verified — it is not a criterion. The team-lead will ask at least three follow-up questions and the task stalls for a day.</p><div class=\"example-good\"><p><strong>✅ Good</strong></p><p><strong>Title:</strong> Fix date display in task card<br><strong>Description:</strong> On the board, the created-date in a task card shows «1970-01-01» instead of the real date. Reproduces for all tasks created before May 10. File: dashboard/static/app.js, function renderCard().<br><strong>Acceptance:</strong></p><ul><li>Date in the card is displayed as dd.mm.yyyy</li><li>Old tasks (before May 10) also show the correct date</li><li>A test for renderCard() is added or updated</li></ul></div><p><strong>Why this works:</strong> the team-lead sees the page (board), the symptom (1970-01-01), the condition (old tasks), even the file and function. Acceptance is verifiable: open the board and check.</p><h2>Example 2 — New feature</h2><div class=\"example-bad\"><p><strong>❌ Bad</strong></p><p><strong>Title:</strong> add chat<br><strong>Description:</strong> I want there to be a chat<br><strong>Acceptance:</strong> chat works</p></div><p><strong>Why this fails:</strong> «chat» is a huge feature. The team-lead does not know: between whom, whether history is needed, how to store messages, what the UI should look like. They might build anything from a single input field to a full messenger. The result will almost certainly not match what you had in mind.</p><div class=\"example-good\"><p><strong>✅ Good</strong></p><p><strong>Title:</strong> Add /chat page with message history between user and team-lead<br><strong>Description:</strong> Need a /chat page where the user leaves text messages for the team-lead and sees replies. History is stored in the DB and visible on reload. Design — mirror the existing chat panel in the right sidebar (already exists), just move it to a dedicated page.<br><strong>Acceptance:</strong></p><ul><li>/chat opens without errors</li><li>Input field and Send button present</li><li>Messages are saved in the DB (table chat_messages)</li><li>History is visible after page reload</li><li>Team-lead sees messages on the next run</li></ul></div><p><strong>Why this works:</strong> description gives context (the chat panel already exists — just move it), acceptance is split into verifiable steps. Frontend has a design reference, backend knows the DB table.</p><h2>Example 3 — Documentation</h2><div class=\"example-bad\"><p><strong>❌ Bad</strong></p><p><strong>Title:</strong> write docs<br><strong>Description:</strong> we need documentation<br><strong>Acceptance:</strong> docs are ready</p></div><p><strong>Why this fails:</strong> «docs» could mean anything — README, API reference, a video script, a user guide. What language? For whom — a developer or an end user? The tech-writer has no starting point and will likely produce something generic that does not fit the actual need.</p><div class=\"example-good\"><p><strong>✅ Good</strong></p><p><strong>Title:</strong> Write Installation section in README with working command examples<br><strong>Description:</strong> README.md is missing an installation section. Need a ## Installation section covering: cloning the repo, installing dependencies, running the app. Audience: a developer finding the project on GitHub for the first time. Language: English. Command examples must actually work.<br><strong>Acceptance:</strong></p><ul><li>README.md has a ## Installation section</li><li>Section includes at least 3 commands (clone, install, run)</li><li>Commands are tested and work in a clean environment</li><li>No marketing language — just concrete steps</li></ul></div><p><strong>Why this works:</strong> specific file (README.md), specific section (## Installation), audience (GitHub developer), language, and a requirement that examples actually run. Acceptance is measurable.</p><h2>Example 4 — Business logic</h2><div class=\"example-bad\"><p><strong>❌ Bad</strong></p><p><strong>Title:</strong> add payments<br><strong>Description:</strong> we need a payment system<br><strong>Acceptance:</strong> payments work</p></div><p><strong>Why this fails:</strong> «payments» is critically underspecified. Which provider (Stripe? PayPal? something local)? Which plans? What happens after payment — account activation? Webhook? Refunds? Without this the backend might spend a day on Stripe while you were expecting a different provider. Also: where do the API keys come from?</p><div class=\"example-good\"><p><strong>✅ Good</strong></p><p><strong>Title:</strong> Add Stripe Checkout for Pro plan ($19/month)<br><strong>Description:</strong> Need a «Buy Pro» button on the /pricing page. On click — redirect to Stripe Checkout. After payment Stripe calls the webhook /api/billing/webhook, which sets plan='pro' in the users table. Stripe keys (publishable + secret) are already in .env as STRIPE_PK and STRIPE_SK.<br><strong>Acceptance:</strong></p><ul><li>«Buy Pro» button on /pricing redirects to Stripe Checkout</li><li>After successful payment users.plan='pro' is updated in the DB</li><li>Webhook handles payment_intent.succeeded events</li><li>A test for the webhook handler is written using a Stripe mock</li></ul></div><p><strong>Why this works:</strong> provider named (Stripe), plan and price stated, the full flow described (button → checkout → webhook → DB), keys already exist in .env, acceptance is verifiable.</p><h2>Example 5 — Analytics</h2><div class=\"example-bad\"><p><strong>❌ Bad</strong></p><p><strong>Title:</strong> show user statistics<br><strong>Description:</strong> I want to see who is active<br><strong>Acceptance:</strong> statistics are there</p></div><p><strong>Why this fails:</strong> «active» is subjective. Logged in once this year? Created a task this month? Started a session this week? The backend will implement their own definition of active, and the result will not match what you wanted. No information on where to display it (new page? existing stats?), no response format.</p><div class=\"example-good\"><p><strong>✅ Good</strong></p><p><strong>Title:</strong> Add GET /api/users/active returning MAU for the last 30 days<br><strong>Description:</strong> Need GET /api/users/active?days=30 returning JSON with the count of unique users who had at least one event (task created or session started) in the last N days. The days param is optional, default 30. Display this number on the /stats page in the «Activity» block.<br><strong>Acceptance:</strong></p><ul><li>GET /api/users/active returns {\"active_users\": N, \"period_days\": 30}</li><li>?days=7 returns data for the last 7 days</li><li>The /stats page «Activity» block shows this number</li><li>Query runs in under 200ms on a DB with 10,000 events</li></ul></div><p><strong>Why this works:</strong> endpoint is exact, response format is specified (JSON with field names), the definition of «active» is given (at least one event), display location is named, there is a performance requirement.</p><h2>What to do when a task is stuck</h2><ol><li><strong>Open the task and read the history.</strong> The team-lead often leaves a comment explaining the delay or asking a question.</li><li><strong>Team-lead asked a question?</strong> The task moved to «Needs approval» and appeared in your Inbox. Answer right in the task — the team-lead will see it on the next run.</li><li><strong>Task is in review?</strong> That means work is done and is waiting for you. Open the task, check the result. Click «✓ Accept» if it is good, or «↻ Rework» with an explanation of what needs fixing.</li><li><strong>Task is blocked?</strong> It is waiting for another task. Open the dependencies panel in the card — it shows what is blocking it. You may need to complete the blocking task first.</li><li><strong>Task stuck in wip with no activity?</strong> Start a session manually with «▶ Start team» — the team-lead will check the status and either continue or report the problem.</li></ol>"
+      },
+      "departments": {
+        "title": "How to create departments",
+        "body": "<h2>When do you need a new department?</h2><p>A department makes sense when you have recurring work outside software development — enough volume that a dedicated team with its own roles is worth it rather than routing everything through <code>dev</code>.</p><h3>Marketing</h3><p>Content strategy, SEO, social media. <strong>Example:</strong> 8 blog posts a month plus weekly LinkedIn posts — a Marketing department with roles like Content Strategist, SEO Specialist, Social Media Manager.</p><h3>Design</h3><p>UI, graphics, UX research. <strong>Example:</strong> steady stream of landing pages, banners, redesigns — a Design department with UI Designer, Graphic Designer, UX Researcher.</p><h3>Sales</h3><p>Outbound, lead qualification, account management. <strong>Example:</strong> preparing proposals and CRM descriptions — a Sales department with BDR and Account Executive roles.</p><h3>Support</h3><p>Tier 1 (common questions), Tier 2 (complex cases), knowledge base. <strong>Example:</strong> handling user tickets and maintaining a help centre — a Support department with Support Agent and Knowledge Base Writer.</p><h3>Operations</h3><p>Processes, automation, internal documentation. <strong>Example:</strong> writing SOPs and automating routine work — an Operations department with Process Analyst and Automation Specialist.</p><h3>Legal</h3><p>Contracts, terms of service, compliance. <strong>Example:</strong> contract templates and Privacy Policy — a Legal department with Contract Drafter and Compliance Analyst.</p><h3>Content Marketing</h3><p>Focused on the blog, distinct from broad Marketing. <strong>Example:</strong> SEO articles only — a Content Marketing department with Editor-in-Chief, SEO Writer, Proofreader.</p><h3>When you do NOT need a department</h3><ul><li>One-off task — create it directly in <code>dev</code>.</li><li>It is a technical task — <code>dev</code> already handles it.</li><li>Fewer than 3–4 tasks a week — one assignee in <code>dev</code> is enough.</li></ul><h2>Department lifecycle</h2><svg viewBox=\"0 0 600 200\" class=\"learn-diagram\" style=\"width:100%;max-width:580px;display:block;margin:1em auto\"><defs><marker id=\"arrow-dept\" markerWidth=\"10\" markerHeight=\"10\" refX=\"9\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L0,6 L9,3 z\" fill=\"#666\"/></marker></defs><circle cx=\"60\" cy=\"100\" r=\"35\" fill=\"#d97757\"/><text x=\"60\" y=\"105\" text-anchor=\"middle\" fill=\"white\" font-size=\"12\">Owner</text><line x1=\"95\" y1=\"100\" x2=\"165\" y2=\"100\" stroke=\"#666\" marker-end=\"url(#arrow-dept)\"/><text x=\"130\" y=\"90\" text-anchor=\"middle\" fill=\"#888\" font-size=\"10\">brief</text><circle cx=\"200\" cy=\"100\" r=\"35\" fill=\"#9333ea\"/><text x=\"200\" y=\"105\" text-anchor=\"middle\" fill=\"white\" font-size=\"12\">HR</text><line x1=\"235\" y1=\"100\" x2=\"305\" y2=\"100\" stroke=\"#666\" marker-end=\"url(#arrow-dept)\"/><text x=\"270\" y=\"90\" text-anchor=\"middle\" fill=\"#888\" font-size=\"10\">creates</text><circle cx=\"355\" cy=\"60\" r=\"28\" fill=\"#2563eb\"/><text x=\"355\" y=\"65\" text-anchor=\"middle\" fill=\"white\" font-size=\"10\">Lead</text><circle cx=\"460\" cy=\"60\" r=\"28\" fill=\"#16a34a\"/><text x=\"460\" y=\"65\" text-anchor=\"middle\" fill=\"white\" font-size=\"10\">Worker</text><circle cx=\"355\" cy=\"145\" r=\"28\" fill=\"#16a34a\"/><text x=\"355\" y=\"150\" text-anchor=\"middle\" fill=\"white\" font-size=\"10\">Worker</text><circle cx=\"460\" cy=\"145\" r=\"28\" fill=\"#16a34a\"/><text x=\"460\" y=\"150\" text-anchor=\"middle\" fill=\"white\" font-size=\"10\">Worker</text><line x1=\"383\" y1=\"60\" x2=\"432\" y2=\"60\" stroke=\"#999\"/><line x1=\"355\" y1=\"88\" x2=\"355\" y2=\"117\" stroke=\"#999\"/><line x1=\"460\" y1=\"88\" x2=\"460\" y2=\"117\" stroke=\"#999\"/><line x1=\"383\" y1=\"145\" x2=\"432\" y2=\"145\" stroke=\"#999\"/></svg><ol><li><strong>Create via HR.</strong> Describe the department, HR proposes roles, you edit and activate.</li><li><strong>Work.</strong> Create tasks for the department — the Lead breaks them down and assigns them to Workers.</li><li><strong>Cross-department requests.</strong> One department Lead can task another Lead directly, without your involvement.</li><li><strong>Archive.</strong> When a department is no longer needed, deactivate it in the department settings.</li></ol><h2>What a department cannot do</h2><ul><li><strong>Make calls or do physical work.</strong> Text, code, and files on your machine only.</li><li><strong>Accept payments.</strong> Billing logic requires a separate integration with a payment provider.</li><li><strong>Work outside its skills.</strong> A Design department will not write Python — that is what <code>dev</code> is for.</li><li><strong>Close tasks without you.</strong> Final accept is always yours.</li></ul>"
+      },
+      "hr": {
+        "title": "Working with HR role",
+        "body": "<h2>How HR works: step by step</h2><ol><li>📝 <strong>You write the department name and description</strong> — who you need, what you produce, audience, tone.</li><li>🤖 <strong>HR proposes a plan</strong> — typically 3–5 roles, each with a short description.</li><li>💬 <strong>You give feedback</strong> — \"add X\", \"remove Y\", \"rename Z\".</li><li>🔄 <strong>HR updates the plan</strong> — new version appears in the chat.</li><li>✅ <strong>You approve</strong> — click Activate.</li><li>🚀 <strong>Department is created</strong> — appears in the sidebar, ready for tasks.</li></ol><h2>Example 1: Marketing (with revisions)</h2><div class=\"example-good\"><p><strong>You:</strong> Create a Marketing department. I need a team for our startup blog. Audience: technical founders aged 25–40. Tone: friendly, no corporate fluff. Output: blog articles (1500–3000 words) and LinkedIn posts. No video.</p><p><strong>HR:</strong> Here is my proposed plan:<br>• <strong>Marketing Lead</strong> — owns the editorial calendar, assigns tasks to the team.<br>• <strong>Content Writer</strong> — writes blog articles, maintains brand voice.<br>• <strong>SEO Specialist</strong> — keyword research, on-page optimisation.<br>• <strong>Social Media Manager</strong> — repurposes articles for LinkedIn, writes posts.<br>Ready to activate?</p><p><strong>You:</strong> Remove Social Media Manager — I will handle LinkedIn myself. Add a Proofreader for editing drafts.</p><p><strong>HR:</strong> Updated plan:<br>• <strong>Marketing Lead</strong> — editorial calendar and task management.<br>• <strong>Content Writer</strong> — blog articles.<br>• <strong>SEO Specialist</strong> — keyword research and optimisation.<br>• <strong>Proofreader</strong> — editing and proofreading drafts.<br>Ready to activate?</p><p><strong>You:</strong> Yes, activate.</p><p><strong>HR:</strong> Department «Marketing» created and activated. You can now create tasks.</p></div><h2>Example 2: Design (minimal plan)</h2><div class=\"example-good\"><p><strong>You:</strong> Create a Design department. Need banners for social media and illustrations for the blog. Nothing complex — simple visuals in a consistent style.</p><p><strong>HR:</strong> Compact plan:<br>• <strong>Design Lead</strong> — maintains the style guide, assigns tasks.<br>• <strong>Visual Designer</strong> — banners, illustrations, icons.<br>• <strong>Brand Coordinator</strong> — ensures visual consistency across materials.<br>Ready to activate?</p><p><strong>You:</strong> Brand Coordinator is unnecessary for now. Two roles are enough.</p><p><strong>HR:</strong> Understood. Final plan:<br>• <strong>Design Lead</strong> — style guide and task management.<br>• <strong>Visual Designer</strong> — all visual materials.<br>Ready to activate?</p><p><strong>You:</strong> Activate.</p><p><strong>HR:</strong> Department «Design» created. 2 roles active.</p></div><h2>Example 3: Support (with a custom role)</h2><div class=\"example-good\"><p><strong>You:</strong> I need a Support department for a SaaS product. User tickets, FAQ, knowledge base. There are complex technical cases — I need someone above a standard agent level.</p><p><strong>HR:</strong> Proposed plan:<br>• <strong>Support Lead</strong> — routes tickets, monitors quality.<br>• <strong>Tier 1 Agent</strong> — common questions, FAQ, first contact.<br>• <strong>Tier 2 Specialist</strong> — complex technical cases and escalations.<br>• <strong>Knowledge Base Writer</strong> — maintains the help centre, writes articles.<br>Ready to activate?</p><p><strong>You:</strong> Add an «Escalation Manager» role — they will be the bridge between support and the dev team for critical bugs.</p><p><strong>HR:</strong> Added. Updated plan:<br>• <strong>Support Lead</strong> — routing and quality.<br>• <strong>Tier 1 Agent</strong> — common questions.<br>• <strong>Tier 2 Specialist</strong> — complex cases.<br>• <strong>Knowledge Base Writer</strong> — help centre content.<br>• <strong>Escalation Manager</strong> — critical incidents, liaison with the dev team.<br>Ready to activate?</p><p><strong>You:</strong> Perfect, activate.</p><p><strong>HR:</strong> Department «Support» created. 5 roles active.</p></div><h2>5 starter templates</h2><ul><li><strong>Marketing</strong> — Lead + Writer + SEO + Social. Standard content marketing setup.</li><li><strong>Design</strong> — Lead + UI Designer + Graphic Designer. Visual content production.</li><li><strong>Sales</strong> — Lead + BDR + Account Executive. Outbound and qualification.</li><li><strong>Support</strong> — Lead + Tier 1 + Tier 2 + KB Writer. Multi-tier customer support.</li><li><strong>Operations</strong> — Lead + Process Analyst + Automation Specialist. Internal processes.</li></ul><p>Start from a template and tell HR what to change — faster than building from scratch.</p><h2>If HR is not cooperating</h2><ul><li><strong>HR takes too long to respond</strong> — close the modal and try again. The first session start can take up to 30 seconds.</li><li><strong>HR proposes irrelevant roles</strong> — add more context to your description: audience, tone, concrete deliverables, what you explicitly do not need.</li><li><strong>Activation fails</strong> — re-read the plan and check for contradictions (e.g. two roles with overlapping responsibilities). Edit and retry.</li><li><strong>Want to start over</strong> — close the modal, reopen it, pick a template, and use it as a starting point.</li></ul>"
+      },
+      "shortcuts": {
+        "title": "Keyboard shortcuts",
+        "body": "<p class=\"learn-shortcuts-intro\">Keyboard shortcuts let you move faster through the dashboard — fewer clicks, more focus. All shortcuts work globally on any tab unless noted otherwise.</p><h2>Navigation &amp; search</h2><table class=\"learn-shortcuts-table\"><thead><tr><th>Key</th><th>Action</th></tr></thead><tbody><tr><td><kbd>Cmd / Ctrl + K</kbd></td><td>Global search — focuses the search bar in the topbar. Start typing a task title and the board filters instantly.</td></tr><tr><td><kbd>Esc</kbd></td><td>Close the open modal. If no modal is open — clear the search bar and remove focus.</td></tr></tbody></table><h2>Tasks</h2><table class=\"learn-shortcuts-table\"><thead><tr><th>Key</th><th>Action</th></tr></thead><tbody><tr><td><kbd>Cmd / Ctrl + Enter</kbd></td><td>Save task in the editor (works inside the edit form).</td></tr><tr><td><kbd>Cmd / Ctrl + N</kbd></td><td>New task — open the create task dialog (when a global handler is wired up).</td></tr></tbody></table><h2>Interface</h2><table class=\"learn-shortcuts-table\"><thead><tr><th>Key</th><th>Action</th></tr></thead><tbody><tr><td><kbd>Cmd / Ctrl + B</kbd></td><td>Collapse / expand the team-lead chat panel.</td></tr><tr><td><kbd>?</kbd></td><td>Show this shortcuts list (works when focus is not inside an input field).</td></tr><tr><td><kbd>Cmd / Ctrl + /</kbd></td><td>Show shortcuts list (works always).</td></tr></tbody></table><p class=\"learn-shortcuts-intro\" style=\"margin-top:16px\">On Mac use <kbd>Cmd</kbd>; on Windows and Linux use <kbd>Ctrl</kbd>.</p>"
+      }
+    }
+  },
+  "sidebar": {
+    "team": "Team",
+    "departments": "Departments",
+    "add_department": {
+      "label": "+ Department",
+      "title": "Add department",
+      "ready_templates": "🚀 Ready-made templates",
+      "coming_soon": "Available in Phase 3",
+      "phase3_badge": "soon",
+      "hr_custom": "🧑‍💼 Create via HR (custom)",
+      "created_ok": "Department \"{name}\" created.",
+      "error": "Failed to create department:"
+    },
+    "role": {
+      "teamlead": "Team Lead",
+      "backend": "Backend",
+      "qa": "QA",
+      "architect": "Architect",
+      "frontend": "Frontend",
+      "devops": "DevOps",
+      "tech_writer": "Tech Writer",
+      "dev_lead": "Dev Lead",
+      "hr": "HR",
+      "copywriter": "Copywriter",
+      "brand_manager": "Brand Manager",
+      "seo_specialist": "SEO Specialist",
+      "marketing_analyst": "Marketing Analyst",
+      "marketing_lead": "Marketing Lead"
+    }
+  },
+  "managingDirector": {
+    "label": "Managing Director",
+    "tooltip": "Main interlocutor (general chat)"
+  },
+  "dept": {
+    "dev": "Development",
+    "marketing": {
+      "name": "Marketing"
+    },
+    "sales": {
+      "name": "Sales"
+    },
+    "legal": {
+      "name": "Legal"
+    },
+    "finance": {
+      "name": "Finance"
+    },
+    "customer_support": {
+      "name": "Customer Support"
+    },
+    "product_management": {
+      "name": "Product Management"
+    },
+    "engineering": {
+      "name": "Engineering"
+    },
+    "human_resources": {
+      "name": "Human Resources"
+    },
+    "design": {
+      "name": "Design"
+    },
+    "data": {
+      "name": "Data"
+    },
+    "operations": {
+      "name": "Operations"
+    },
+    "create": {
+      "title": "+ Create department",
+      "step1": {
+        "title": "Step 1: what kind of department",
+        "submit": "Create"
+      },
+      "step2": {
+        "title": "Step 2: chat with HR",
+        "chat_aria": "Chat with HR",
+        "answer_label": "Your reply to HR",
+        "answer_placeholder": "Tell HR what to change or confirm the plan…",
+        "send": "Send",
+        "edit": "Edit",
+        "approve": "Activate",
+        "hr_label": "HR",
+        "you_label": "You",
+        "system_label": "System",
+        "waiting_hr": "HR is thinking…",
+        "first_hint": "HR session started. Wait for HR to reply — this may take a few seconds."
+      },
+      "field": {
+        "name": "Name",
+        "name_placeholder": "Marketing",
+        "description": "Description",
+        "description_placeholder": "What the department does: goals, audience, format…",
+        "template_hint": "Template hint (optional)"
+      },
+      "template": {
+        "marketing": "Marketing",
+        "design": "Design",
+        "sales": "Sales",
+        "support": "Support",
+        "operations": "Operations",
+        "ai": "Let AI pick"
+      },
+      "state": {
+        "hr_planning": "HR planning…",
+        "awaiting_owner_review": "Awaiting your review",
+        "hr_revising": "HR revising…",
+        "hr_activating": "Activating department…",
+        "active": "Department active",
+        "aborted": "Session aborted"
+      },
+      "errors": {
+        "name_required": "Department name is required.",
+        "start_failed": "Failed to start HR session.",
+        "answer_failed": "Failed to send message to HR.",
+        "approve_failed": "Activation failed. You can edit the plan and try again.",
+        "session_lost": "HR session lost — try creating the department again.",
+        "aborted": "HR session aborted. Close the window and try again."
+      },
+      "success": "Department \"{name}\" created and activated."
+    }
+  },
+  "topbar": {
+    "new_task": "+ New task",
+    "search_placeholder": "Search by title…",
+    "theme_aria": "Theme",
+    "theme_light": "Light theme",
+    "theme_dark": "Dark theme",
+    "auto_label": "🤖 Auto",
+    "auto_title": "Auto mode: the team-lead starts the next session on their own when there's work",
+    "btn_start": "▶ Start all departments",
+    "btn_start_role_aria": "Select role to start",
+    "btn_stop": "⏹ Stop",
+    "locale_aria": "Interface language",
+    "locale": {
+      "ru_title": "Russian",
+      "en_title": "English"
+    }
+  },
+  "team": {
+    "status": {
+      "stopped": "⏸ Stopped",
+      "running": "🟢 Running",
+      "auto_paused": "⏳ Auto-paused"
+    },
+    "auto": {
+      "enabled": "Auto mode on. Last hour: {n} sessions",
+      "paused": "Auto mode on. Paused now: {reason}. Last hour: {n}"
+    },
+    "silence": {
+      "title": "Team-lead ended the session but left no summary",
+      "label": "team is silent"
+    },
+    "router": {
+      "title": "Model the router will pick",
+      "tooltip": "Auto model router.\nPick: {alias}\n{reason}\nTasks: {total} (arch {arch}, trivial {triv}, epics {epics})"
+    },
+    "start_failed": "Could not start: ",
+    "started_as": "Running as: {role}"
+  },
+  "kanban": {
+    "title": "Board",
+    "show_empty": "show empty columns",
+    "column": {
+      "todo": "To do",
+      "todo_title": "Tasks not picked up yet",
+      "wip": "In progress",
+      "wip_title": "What the team is working on now",
+      "needs_approval": "Needs approval",
+      "needs_approval_title": "Waiting for your approval",
+      "review": "Review",
+      "review_title": "Team finished, waiting for your sign-off",
+      "done": "Done",
+      "done_title": "Closed tasks (older than 7 days go to Archive)"
+    },
+    "col_empty": "empty — drop a card here",
+    "active_count": "{total} ({active} active)",
+    "move_failed": "Could not move: ",
+    "card": {
+      "ago_suffix": "ago",
+      "has_deps": "has dependencies",
+      "has_artifacts": "artifacts: {count}",
+      "model_tooltip": "LLM model for this task: {model}",
+      "age": {
+        "sec": "s",
+        "min": "m",
+        "hour": "h",
+        "day": "d"
+      }
+    },
+    "empty": {
+      "todo": "No tasks yet — create the first one",
+      "wip": "Nobody's working — assign a task",
+      "review": "Review queue is empty — work is done",
+      "done": "Nothing closed yet — keep going",
+      "cta": {
+        "create_task": "+ Create task"
+      }
+    }
+  },
+  "status": {
+    "todo": "To do",
+    "wip": "In progress",
+    "needs_approval": "Needs approval",
+    "review": "Review",
+    "done": "Done",
+    "blocked": "Blocked"
+  },
+  "inbox": {
+    "title": "Your desk",
+    "total": {
+      "zero": "0 tasks need you",
+      "empty": "nothing needs you right now",
+      "count": "{n} tasks need you"
+    },
+    "group": {
+      "approvals": "Needs approval",
+      "reviews": "Accept work",
+      "questions": "Team questions",
+      "reports": "Project reports"
+    },
+    "reports_empty": "Reports appear when all project tasks are done",
+    "report_ready": "Report ready — what's done and what you need to do",
+    "notify": {
+      "approvals": "⚠ Needs approval",
+      "reviews": "📋 Accept work",
+      "questions": "💬 Team question"
+    },
+    "empty_hint": "empty",
+    "from_prefix": "from ",
+    "action": {
+      "approve": "✓ Approve",
+      "reject": "✗ Reject",
+      "accept": "✓ Accept",
+      "rework": "↻ Rework",
+      "reply": "Reply",
+      "open": "Open",
+      "open_report": "Open report"
+    },
+    "reply": {
+      "title": "Reply to «{title}»",
+      "placeholder": "What do you want to tell the team…"
+    },
+    "reject": {
+      "title": "Reason for rejection (optional)",
+      "placeholder": "You can leave it blank…"
+    },
+    "rework": {
+      "title": "What to rework?",
+      "placeholder": "Describe what's off and what to change…"
+    }
+  },
+  "archive": {
+    "title": "Archive",
+    "hint": "Closed tasks older than 7 days",
+    "empty": "Archive is empty. Closed tasks land here after 7 days."
+  },
+  "settings": {
+    "title": "Settings",
+    "lang": {
+      "title": "Language",
+      "ui_label": "Interface language",
+      "ui_hint": "Changes all labels in the dashboard",
+      "output_label": "Team output language",
+      "output_hint": "The language the team uses for results"
+    },
+    "theme": {
+      "title": "Theme",
+      "label": "Colour scheme",
+      "hint": "Synced with the topbar toggle",
+      "light": "☀ Light",
+      "dark": "🌙 Dark"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "enabled_label": "Browser notifications",
+      "enabled_hint": "Notifications only arrive when the tab is not active",
+      "level_label": "Level",
+      "level": {
+        "critical": "Critical only",
+        "important": "Important and critical",
+        "all": "All"
+      },
+      "permission_label": "Browser permission",
+      "permission_btn": "Request permission"
+    },
+    "expertise": {
+      "label": "Technical expertise level",
+      "tech": "Developer",
+      "nontech": "Non-developer"
+    },
+    "team": {
+      "title": "Team",
+      "auto_label": "Auto mode",
+      "auto_hint": "Team starts sessions automatically when there is work",
+      "limits_label": "Auto mode limits",
+      "limits_value": "max 20 sessions/hour, min 30s between runs",
+      "router_label": "Model router",
+      "router_placeholder": "no data",
+      "model_override_label": "Force model",
+      "model_override_hint": "Overrides the router for the next run",
+      "model_auto": "Auto (router)"
+    },
+    "backups": {
+      "title": "Backups",
+      "path_label": "Folder",
+      "last_label": "Last backup",
+      "none": "no data",
+      "open_label": "Open folder",
+      "open_btn": "Open folder"
+    },
+    "replay_tutorial": {
+      "label": "Tutorial",
+      "hint": "Open the Tutorial section from the beginning",
+      "btn": "Open tutorial"
+    },
+    "danger": {
+      "title": "Danger zone",
+      "reset_tour_label": "Reset onboarding tour",
+      "reset_tour_hint": "The tour will show again on the next page open",
+      "reset_tour_btn": "Reset tour",
+      "reset_tour_done": "Tour reset. Reload the page to see it again.",
+      "clear_storage_label": "Clear local UI state",
+      "clear_storage_hint": "Remove all UI settings from localStorage",
+      "clear_storage_btn": "Clear",
+      "clear_storage_confirm": "Remove all UI settings from localStorage? The page will reload.",
+      "reset_wizard_label": "Restart onboarding",
+      "reset_wizard_hint": "The setup wizard will show again on the next page open",
+      "reset_wizard_btn": "Restart onboarding"
+    }
+  },
+  "stats": {
+    "range": {
+      "today": "Today",
+      "24h": "24h",
+      "week": "Week",
+      "all": "All"
+    },
+    "sessions": "Sessions",
+    "turns": "Turns",
+    "cost": "Cost",
+    "files": "Files",
+    "lines": "Lines",
+    "hours": "Hours worked",
+    "tasks_total_done": "Tasks done",
+    "tasks_total_created": "Total created",
+    "tasks_completion_rate": "Completion rate",
+    "tasks_in_progress": "In progress",
+    "lifetime": {
+      "title": "Team lifetime counters",
+      "done": "Total done",
+      "created": "Total created",
+      "rate": "Completion rate",
+      "inprogress": "In progress"
+    },
+    "models": {
+      "title": "Model usage"
+    },
+    "roles": {
+      "title": "By role"
+    },
+    "heatmap": {
+      "title": "Hourly activity"
+    },
+    "top": {
+      "title": "Top achievements"
+    }
+  },
+  "usage": {
+    "title": "Claude subscription usage",
+    "badge": {
+      "title": "Subscription usage. Click for details",
+      "empty": "— sessions",
+      "short": "{n} turns · ${cost}"
+    },
+    "table": {
+      "window": "Window",
+      "sessions": "Sessions",
+      "turns": "Turns",
+      "cost": "~Cost"
+    },
+    "row": {
+      "last5h": "Last 5 hours",
+      "today": "Today (since 00:00)",
+      "last24h": "Last 24 hours",
+      "total": "All time"
+    },
+    "models": {
+      "title": "Models",
+      "unit_sessions": "sessions",
+      "unit_turns": "turns",
+      "empty": "empty so far"
+    },
+    "note": {
+      "line1": "<code>Session</code> — one team-lead run. <code>Turn</code> — a prompt→reply pair (subscription limits count these). <code>Input</code> includes cache reads.",
+      "line2": "Reference: Pro ≈45 turns/5h · Max 5x ≈225 · Max 20x ≈900."
+    }
+  },
+  "live": {
+    "title": "Session live output",
+    "hint": "while the team is working — events stream here",
+    "mode_aria": "Live output mode",
+    "mode": {
+      "human_title": "Human-readable only: what the team-lead thinks and does",
+      "raw_title": "Full stream-json + every tool call"
+    }
+  },
+  "chat": {
+    "page": {
+      "title": "Chat · devboard"
+    },
+    "archive": {
+      "title": "Archive"
+    },
+    "threads": {
+      "archive_action": "Archive",
+      "archive_confirm": "Archive this chat? You can restore it from Archive.",
+      "restore_action": "Restore"
+    },
+    "title": "Chat with team",
+    "input_placeholder": "Type message… (Cmd/Ctrl+Enter to send)",
+    "send_button": "Send",
+    "start_session_button": "Start Session",
+    "title_managing_director": "Chat with Managing Director",
+    "collapse_title": "Collapse chat",
+    "expand_title": "Expand chat",
+    "rail_label": "Chat",
+    "placeholder": "Ask the team-lead…",
+    "placeholder_managing_director": "Write to Managing Director…",
+    "placeholder_lead": "Write to {leadName}…",
+    "description_managing_director": "Managing Director — coordinates all departments",
+    "description_lead": "{deptName}-lead — coordinates the {deptName} department",
+    "empty": "nothing yet. Drop a message — the team-lead will see it on the next run.",
+    "send_failed": "Could not send: ",
+    "scroll_to_bottom": "Scroll to bottom"
+  },
+  "planning": {
+    "banner": "Planning in progress: {depts} (Phase {phase_num} — {phase_name}, {replies})",
+    "banner_multi": "{n} planning sessions in progress. Click for details.",
+    "banner_aria": "Open planning panel",
+    "panel_title": "Planning session",
+    "close_aria": "Close panel",
+    "departments": "Departments",
+    "phase_label": "Phase",
+    "log_empty": "No replies yet — leads have not responded.",
+    "loading": "Loading…",
+    "load_error": "Failed to load planning details.",
+    "replies_count": "{n} replies",
+    "switch_session": "Planning {idx} of {total}",
+    "create": {
+      "title": "Gather Planning Session",
+      "departments_label": "Departments",
+      "rounds_label": "Rounds",
+      "topic_label": "Topic",
+      "topic_placeholder": "Enter planning topic…",
+      "button": "Create planning session",
+      "button_disabled_hint": "Available in Phase 3b",
+      "select_departments": "Select departments",
+      "profile_label": "Mode",
+      "profile_base": "Regular (Sonnet)",
+      "profile_deep": "Deep (Opus on synthesis)",
+      "cost_limit_label": "Cost limit",
+      "project_label": "Project",
+      "new_project": "New project",
+      "new_project_prompt": "Name of the new project"
+    },
+    "phase": {
+      "gathering": "gathering",
+      "discussion": "discussion",
+      "consolidation": "consolidation",
+      "distribution": "distribution",
+      "done": "done"
+    },
+    "profile_badge_base": "Regular",
+    "profile_badge_deep": "Deep (Opus)"
+  },
+  "managing_director_tasks": {
+    "title": "Managing Director Tasks",
+    "empty": "No active tasks",
+    "add_button": "+ Add Task",
+    "loading": "Loading…",
+    "error": "Failed to load tasks"
+  },
+  "modal": {
+    "confirm": {
+      "title": "Confirm action"
+    },
+    "new": {
+      "title": "New task",
+      "field": {
+        "title": "Title",
+        "description": "Description",
+        "priority": "Priority",
+        "assignee": "Assignee",
+        "project": "Project"
+      },
+      "description_placeholder": "**TL;DR**: one-line summary\n\nDetails:\n..."
+    },
+    "assignee": {
+      "teamlead": "Team Lead",
+      "backend": "Backend",
+      "qa": "QA",
+      "architect": "Architect",
+      "frontend": "Frontend",
+      "devops": "DevOps",
+      "tech_writer": "Tech Writer",
+      "user": "User"
+    },
+    "task": {
+      "delete_confirm": "Delete task «{title}»?",
+      "save_failed": "Could not save: ",
+      "dep_failed": "Could not do it: ",
+      "create_failed": "Error: "
+    }
+  },
+  "roles": {
+    "section": {
+      "global": "Global",
+      "dev": "Development",
+      "marketing": "Marketing",
+      "count_suffix": "roles"
+    },
+    "names": {
+      "teamlead": "Team Lead",
+      "backend": "Backend",
+      "qa": "QA",
+      "architect": "Architect",
+      "frontend": "Frontend",
+      "devops": "DevOps",
+      "techwriter": "Tech Writer",
+      "user": "User"
+    },
+    "title": "Roles",
+    "addRole": "+ New role",
+    "addRoleTitle": "Add new role",
+    "loading": "Loading…",
+    "empty": "No roles yet — create the first one with «+ New role».",
+    "modalTitle": {
+      "new": "New role",
+      "edit": "Edit role"
+    },
+    "field": {
+      "name": "Name (slug)",
+      "nameHint": "Lowercase a–z, 0–9, hyphens only. Must start with a letter.",
+      "description": "Description",
+      "llm": "LLM provider",
+      "model": "Model",
+      "modelClaude": "Claude model",
+      "modelOpenAI": "OpenAI model",
+      "modelOllama": "Ollama model",
+      "modelOllamaCustom": "or type model name…",
+      "nameTooltip": "Lowercase a–z, 0–9, hyphens only. Must start with a letter.",
+      "descriptionPlaceholder": "Brief role description (up to 100 chars)",
+      "systemPromptPlaceholder": "Role description, behaviour, responsibilities…",
+      "temperature": "Temperature",
+      "maxTokens": "Max tokens",
+      "systemPrompt": "System prompt"
+    },
+    "col": {
+      "name": "Name",
+      "description": "Description",
+      "department": "Department",
+      "llm": "LLM",
+      "model": "Model",
+      "actions": "Actions"
+    },
+    "dept": {
+      "global": "Global"
+    },
+    "btn": {
+      "edit": "Edit",
+      "delete": "Delete"
+    },
+    "confirm": {
+      "delete": "Delete role «{name}»?"
+    },
+    "error": {
+      "saveFailed": "Error: ",
+      "deleteFailed": "Could not delete: "
+    }
+  },
+  "task": {
+    "enable_tooltip": "Include/exclude from next team run",
+    "reader": {
+      "tldr": "Summary",
+      "steps": "What to do",
+      "acceptance": "Done when",
+      "show_raw": "Technical details ↓",
+      "hide_raw": "↑ Collapse",
+      "options": "Options"
+    },
+    "tldr_label": "💡 TL;DR",
+    "questions_label": "❓ Decision needed",
+    "acceptance_label": "✅ Acceptance",
+    "tech_details_label": "▸ Technical details",
+    "send_answer": "Send",
+    "your_answer_placeholder": "Custom answer...",
+    "meta": {
+      "unassigned": "unassigned",
+      "edit_title": "Edit fields",
+      "edit_btn": "✎ Edit",
+      "created_updated": "created {created} · updated {updated}"
+    },
+    "section": {
+      "description": "Description",
+      "edit": "Editing",
+      "deps": "Dependencies",
+      "subtasks": "Subtasks ({n})",
+      "artifacts": "Artifacts",
+      "result": "Team result",
+      "history": "History"
+    },
+    "field": {
+      "assignee": "Assignee",
+      "status": "Status"
+    },
+    "deps": {
+      "blocked_by": "Blocked by:",
+      "blocking": "Blocking:",
+      "none": "none",
+      "add_placeholder": "id of blocking task (e.g. abc123)",
+      "add_btn": "+ Dependency"
+    },
+    "subtasks": {
+      "none": "no subtasks",
+      "no_assignee": "—"
+    },
+    "result": {
+      "none": "empty so far"
+    },
+    "artifacts": {
+      "none": "no artifacts",
+      "loading": "loading…"
+    },
+    "artifact": {
+      "open_btn": "📂 Open",
+      "open_tooltip": "Open file on your computer"
+    },
+    "history": {
+      "quiet": "quiet so far…"
+    },
+    "comment": {
+      "placeholder": "comment from user…"
+    },
+    "btn": {
+      "claim": "Take it",
+      "delete": "Delete",
+      "send_review": "Send to review",
+      "block": "Block",
+      "back_to_queue": "Back to queue",
+      "approve": "✓ Approve",
+      "reject": "✗ Reject",
+      "accept": "✓ Accept",
+      "rework": "↻ Rework",
+      "reopen": "Reopen",
+      "unblock": "Unblock"
+    }
+  },
+  "wizard": {
+    "step1": {
+      "title": "Choose interface language",
+      "subtitle_output": "Team output language",
+      "output_hint": "Recommended: matches the interface language"
+    },
+    "step2": {
+      "title": "Tell us about yourself",
+      "tech_label": "I'm a developer",
+      "tech_hint": "Technical details, full logs, tool names",
+      "nontech_label": "I'm not a developer (recommended)",
+      "nontech_hint": "Plain-language explanations, focus on results"
+    },
+    "step3": {
+      "title": "Choose a theme",
+      "light_label": "Light",
+      "dark_label": "Dark"
+    },
+    "step4": {
+      "title": "All set!",
+      "body": "Everything is configured. Start the onboarding tour or dive right in.",
+      "tip": "You can change these settings anytime in the Settings tab."
+    },
+    "btn_next": "Next →",
+    "btn_prev": "← Back",
+    "btn_start_tour": "Start tour",
+    "btn_open_learn": "Open tutorial",
+    "btn_skip": "Skip"
+  },
+  "demo": {
+    "btn_load": "Load demo",
+    "btn_clear": "Clear demo",
+    "confirm_title": "Load example data?",
+    "confirm_body": "This will create ~5 demo tasks. You can remove them anytime with \"Clear demo\".",
+    "confirm_ok": "Load",
+    "loading": "Loading…",
+    "loaded": "Demo data loaded",
+    "cleared": "Demo data cleared",
+    "already_exists": "Demo data is already loaded.",
+    "alreadyLoaded": "Demo already loaded. Click «Clear demo» to reset."
+  },
+  "f4": {
+    "planning": {
+      "title": "Gather Planning Session",
+      "departments": "Departments",
+      "rounds": "Rounds",
+      "title_input": "Topic",
+      "title_placeholder": "Planning session description…",
+      "create_btn": "Create planning session",
+      "phase3b": "Available in Phase 3b"
+    },
+    "tasks": {
+      "title": "Managing Director Tasks",
+      "aria_label": "Managing Director tasks",
+      "empty": "No tasks",
+      "add_btn": "+ Add task"
+    }
+  }
+}
